@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KFD-1 · Integrated Project Management Dashboard — Vahid Ghaderi</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#080d16;--panel:#0f1725;--panel2:#131e30;--line:#1e2c42;--txt:#dce7f7;--muted:#7f94b3;--teal:#2ec4a6;--amber:#f4a94a;--red:#ef5b6b;--blue:#4a8cf4;--purple:#9b6ef3;--r:12px}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1400px 700px at 15% -15%,#12203a 0%,#080d16 60%) fixed;color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#0b1320}
+::-webkit-scrollbar-thumb{background:#233650;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#2f4a6b}
+.resume-hero{background:linear-gradient(135deg,#0b1628 0%,#0a1220 100%);border-bottom:1px solid var(--line);padding:26px 22px 22px;position:relative;overflow:hidden}
+.resume-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 300px at 85% -10%,rgba(46,196,166,.08),transparent 60%);pointer-events:none}
+.resume-inner{max-width:1920px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+@media (max-width:960px){.resume-inner{grid-template-columns:1fr}}
+.resume-name{font-size:32px;font-weight:800;letter-spacing:-.5px;margin:0;color:#eaf3ff;line-height:1.05}
+.resume-title{font-size:14px;color:#9db2cf;margin:8px 0 0;font-weight:600}
+.resume-title span{color:var(--teal)}
+.resume-desc{font-size:12.5px;color:#b6c9e2;line-height:1.7;margin:14px 0 0;max-width:640px}
+.resume-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.resume-links a{display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:#0d1728;color:#c6d6ea;text-decoration:none;font-size:11.5px;font-weight:600;transition:.18s}
+.resume-links a:hover{border-color:#2ec4a6;color:#eaf3ff;background:#122035}
+.resume-links a svg{width:14px;height:14px;fill:currentColor;opacity:.85}
+.resume-links a img{width:16px;height:16px;border-radius:3px;object-fit:contain;vertical-align:middle}
+.resume-note{background:rgba(239,91,107,.07);border:1px solid rgba(239,91,107,.3);border-radius:10px;padding:14px 16px;font-size:11.5px;color:#ffb3bb;line-height:1.6}
+.resume-note b{color:#ff8b96}
+.resume-note .synthetic{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;background:rgba(239,91,107,.15);border:1px solid rgba(239,91,107,.4);color:#ff8b96;font-weight:700;font-size:10.5px;letter-spacing:.4px}
+.resume-badge{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;background:rgba(46,196,166,.12);border:1px solid rgba(46,196,166,.35);color:#4fe0c0;font-size:10.5px;font-weight:700}
+.resume-compact{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;font-size:11px}
+.resume-compact .rc-item{display:flex;gap:8px;align-items:start;color:#9db2cf;line-height:1.5}
+.resume-compact .rc-item b{color:#d8e6f8;font-weight:600}
+.resume-compact .rc-dot{width:5px;height:5px;border-radius:50%;background:var(--teal);margin-top:5px;flex:none}
+@media (max-width:700px){.resume-compact{grid-template-columns:1fr}}
+.topbar{position:sticky;top:0;z-index:1200;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 22px;background:rgba(9,15,26,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#2ec4a6,#1b7fb8);display:grid;place-items:center;font-weight:800;font-size:15px;color:#04121a;box-shadow:0 0 22px rgba(46,196,166,.35)}
+.brand h1{font-size:15px;margin:0;font-weight:700}
+.brand p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:.4px}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:11px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--txt);font-weight:600}
+.pill.live{color:var(--teal);border-color:rgba(46,196,166,.35);background:rgba(46,196,166,.08)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:6px;box-shadow:0 0 0 0 rgba(46,196,166,.7);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(46,196,166,.6)}70%{box-shadow:0 0 0 8px rgba(46,196,166,0)}100%{box-shadow:0 0 0 0 rgba(46,196,166,0)}}
+.tabs{position:sticky;top:63px;z-index:1100;display:flex;gap:4px;flex-wrap:wrap;padding:8px 22px;background:rgba(8,13,22,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tab-btn{padding:8px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.15s}
+.tab-btn:hover{color:var(--txt);background:#101a2b;border-color:var(--line)}
+.tab-btn.active{color:#04121a;background:linear-gradient(135deg,#2ec4a6,#3ddbb4)}
+.tab-btn.entry-tab{border-color:rgba(244,169,74,.4);color:#ffc274}
+.tab-btn.entry-tab.active{background:linear-gradient(135deg,#f4a94a,#e0762a);color:#1a0d00}
+.tab-content{display:none}
+.tab-content.active{display:flex;flex-direction:column;gap:16px}
+main{padding:18px 22px 40px;display:flex;flex-direction:column;gap:16px;max-width:1920px;margin:0 auto;width:100%}
+.card{background:linear-gradient(180deg,#101a2b 0%,#0d1522 100%);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card-h h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:#b8cbe4}
+.card-h .sub{font-size:11px;color:var(--muted);font-weight:400}
+.card-b{padding:14px 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.kpi{position:relative;background:linear-gradient(180deg,#101a2b 0%,#0c1420 100%);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px;overflow:hidden}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.kpi.k-teal::after{background:var(--teal)}
+.kpi.k-amber::after{background:var(--amber)}
+.kpi.k-red::after{background:var(--red)}
+.kpi.k-purple::after{background:var(--purple)}
+.kpi .lbl{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kpi .val{font-size:26px;font-weight:700;margin-top:6px;letter-spacing:-.6px;line-height:1.1}
+.kpi .val small{font-size:13px;font-weight:500;color:var(--muted)}
+.kpi .sub{margin-top:6px;font-size:11px;color:var(--muted)}
+.kpi .sub b{color:var(--txt);font-weight:600}
+.bar{height:4px;border-radius:4px;background:#1b2940;margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2ec4a6,#4a8cf4)}
+.maprow{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(300px,1fr);gap:14px}
+#map{height:620px;width:100%;background:#0a1420}
+.leaflet-container{background:#0a1420;font-family:inherit}
+.leaflet-popup-content-wrapper{background:#0f1a2b;color:var(--txt);border:1px solid #26405f;border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.leaflet-popup-tip{background:#0f1a2b;border:1px solid #26405f}
+.leaflet-popup-content{margin:11px 13px;font-size:12px;line-height:1.55;min-width:290px}
+.pop-t{font-weight:700;font-size:12.5px;margin-bottom:6px;color:#eaf3ff}
+.pop-r{display:flex;justify-content:space-between;gap:18px;color:var(--muted)}
+.pop-r b{color:var(--txt);font-weight:600}
+.pop-section{margin-top:8px;padding-top:8px;border-top:1px solid #1e2c42}
+.pop-section .pop-t{font-size:11px;color:#93a9c7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.pop-link{display:inline-block;margin-top:10px;padding:7px 14px;background:rgba(46,196,166,.12);border:1px solid rgba(46,196,166,.4);border-radius:7px;color:#4fe0c0;text-decoration:none;font-size:11.5px;font-weight:700;cursor:pointer;transition:.15s}
+.pop-link:hover{background:rgba(46,196,166,.2);border-color:#2ec4a6}
+.leaflet-control-layers,.leaflet-bar a{background:#101a2b!important;color:#cfe0f5!important;border-color:#24385a!important}
+.leaflet-bar a:hover{background:#182742!important}
+.leaflet-control-attribution{background:rgba(10,18,30,.75)!important;color:#5d7291!important;font-size:10px}
+.padlabel{background:rgba(10,18,30,.85);border:1px solid #26405f;color:#cfe0f5;font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:4px;white-space:nowrap}
+.padlabel::before{display:none!important}
+.cpflabel{background:linear-gradient(135deg,#f4a94a,#e0762a);color:#1a0d00;border:none;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px;letter-spacing:.4px}
+.cpflabel::before{display:none!important}
+.delivlabel{background:linear-gradient(135deg,#ef5b6b,#c9253f);color:#fff;border:none;font-size:10px;font-weight:800;padding:2px 7px;border-radius:5px}
+.delivlabel::before{display:none!important}
+@keyframes rigPulse{0%{transform:scale(1);opacity:.75}100%{transform:scale(2.6);opacity:0}}
+.rig-pulse{animation:rigPulse 2s ease-out infinite}
+@keyframes padPulse{0%,100%{opacity:.85;box-shadow:0 2px 8px rgba(244,169,74,.4)}50%{opacity:1;box-shadow:0 2px 14px rgba(244,169,74,.7)}}
+@keyframes bitSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.rotating-bit{transform-box:fill-box;transform-origin:center;animation:bitSpin .7s linear infinite}
+.side{display:flex;flex-direction:column;gap:14px;min-height:0}
+.legend{display:flex;flex-direction:column;gap:9px}
+.lg{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#b6c9e2}
+.sw{width:16px;height:16px;border-radius:4px;flex:none;border:2px solid #0a1420;position:relative}
+.sw.built{background:rgba(46,196,166,.35);border:2.5px solid #2ec4a6;border-radius:5px}
+.sw.built::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-size:10px;color:#0a1420;font-weight:900}
+.sw.construction{background:rgba(244,169,74,.30);border:2.5px dashed #f4a94a;border-radius:5px}
+.sw.construction::after{content:"🚧";position:absolute;inset:0;display:grid;place-items:center;font-size:8px}
+.sw.planned-pad{background:rgba(143,163,192,.10);border:1.5px dashed #6b82a3;border-radius:4px}
+.sw.well-drilled{background:#2ec4a6;border-radius:50%}
+.sw.well-drilling{background:#f4a94a;border-radius:50%}
+.sw.well-planned{background:#8fa3c0;border-radius:50%;border:2px dashed #8fa3c0;background:transparent}
+.sw.ln{height:0;border-radius:0;width:16px;border-top:3px solid var(--teal);background:none}
+.sw.ln.dash{border-top-style:dashed;border-top-color:#a855f7}
+.toggles{display:flex;flex-direction:column;gap:7px;margin-top:2px}
+.tg{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#b6c9e2;cursor:pointer;user-select:none;padding:3px 0}
+.tg input{accent-color:#2ec4a6;width:14px;height:14px;cursor:pointer}
+.padlist{max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px}
+.paditem{border:1px solid #1b2a41;border-radius:9px;padding:9px 10px;background:#0d1728;display:flex;flex-direction:column;gap:6px}
+.paditem .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.paditem .nm{font-weight:700;font-size:11.5px}
+.paditem .meta2{font-size:10px;color:var(--muted)}
+.badge{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;letter-spacing:.4px;white-space:nowrap}
+.b-ready{background:rgba(46,196,166,.15);color:#4fe0c0;border:1px solid rgba(46,196,166,.3)}
+.b-const{background:rgba(244,169,74,.15);color:#ffc274;border:1px solid rgba(244,169,74,.3)}
+.b-plan{background:rgba(127,148,179,.14);color:#9db2cf;border:1px solid rgba(127,148,179,.28)}
+.b-closed{background:rgba(127,148,179,.18);color:#9db2cf;border:1px solid rgba(127,148,179,.4)}
+.mini{height:4px;border-radius:4px;background:#182640;overflow:hidden}
+.mini i{display:block;height:100%;background:linear-gradient(90deg,#2ec4a6,#4a8cf4)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.chartbox{height:280px;position:relative}
+.chartbox.tall{height:360px}
+.tblwrap{overflow:auto;max-height:520px}
+table{width:100%;border-collapse:collapse;font-size:11.8px;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:5;background:#101c2e;color:#93a9c7;font-weight:600;font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);user-select:none}
+thead th.sortable{cursor:pointer;transition:.15s}
+thead th.sortable:hover{background:#16253a;color:#cfe0f5}
+thead th.sort-asc::after{content:' ▲';color:var(--teal);font-size:9px;margin-left:4px}
+thead th.sort-desc::after{content:' ▼';color:var(--teal);font-size:9px;margin-left:4px}
+tbody td{padding:8px 12px;border-bottom:1px solid #152134;color:#c6d6ea}
+tbody tr:hover td{background:#122035}
+tbody tr.tot td{background:#122036;font-weight:700;color:#eaf3ff;border-top:1px solid #2a3f5f}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.3px;display:inline-block}
+.t-drilled{background:rgba(46,196,166,.14);color:#4fe0c0}
+.t-drilling{background:rgba(244,169,74,.15);color:#ffc274}
+.t-planned{background:rgba(127,148,179,.14);color:#9db2cf}
+.t-active{background:rgba(46,196,166,.14);color:#4fe0c0}
+.t-closed{background:rgba(127,148,179,.18);color:#9db2cf}
+.t-atrisk{background:rgba(239,91,107,.14);color:#ff8b96}
+.pos{color:#4fe0c0;font-weight:600}
+.neg{color:#ef5b6b;font-weight:600}
+.pbar{width:74px;height:5px;border-radius:5px;background:#182640;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:7px}
+.pbar i{display:block;height:100%}
+.g-teal{background:linear-gradient(90deg,#2ec4a6,#3ddbb4)}
+.g-amber{background:linear-gradient(90deg,#f4a94a,#ffc274)}
+.g-red{background:linear-gradient(90deg,#ef5b6b,#ff8b96)}
+.g-grey{background:#3c5677}
+.g-blue{background:linear-gradient(90deg,#4a8cf4,#7fb0ff)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:#0d1728;color:#9fb5d2;font-size:11.5px;cursor:pointer;transition:.15s;font-weight:600}
+.chip:hover{border-color:#2f4a6b;color:#d6e5f7}
+.chip.on{background:rgba(46,196,166,.13);border-color:rgba(46,196,166,.45);color:#4fe0c0}
+input[type=text],input[type=number],select{background:#0d1728;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 11px;font-size:11.5px;font-family:inherit;outline:none}
+input[type=text]:focus,input[type=number]:focus,select:focus{border-color:#2ec4a6}
+input[type=text]{min-width:180px}
+.map-filter{background:#0d1728;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:4px 8px;font-size:11px;font-family:inherit;outline:none;max-width:140px}
+.map-filter:focus{border-color:var(--teal)}
+.map-filter.active-filter{border-color:var(--teal);background:rgba(46,196,166,.08)}
+.mslist{display:flex;flex-direction:column;gap:0}
+.ms{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:start;padding:11px 0;border-bottom:1px dashed #182740}
+.ms:last-child{border-bottom:none}
+.msdot{width:12px;height:12px;border-radius:50%;margin-top:3px;margin-left:5px;position:relative}
+.msdot::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid currentColor;opacity:.35}
+.ms-done{background:#2ec4a6;color:#2ec4a6}
+.ms-active{background:#f4a94a;color:#f4a94a}
+.ms-plan{background:#3c5677;color:#3c5677}
+.ms .t{font-size:12.3px;font-weight:600;color:#d8e6f8}
+.ms .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+.ms .dt{font-size:11px;color:#9db2cf;text-align:right}
+.ms .dt b{display:block;color:#d8e6f8;font-size:11.5px}
+.gantt{padding:4px 0}
+.gantt-header{display:grid;grid-template-columns:280px 1fr;gap:12px;padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gantt-years{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-weight:600}
+.gantt-row{display:grid;grid-template-columns:280px 1fr;gap:12px;align-items:center;padding:6px 0;cursor:pointer;border-radius:6px;transition:.12s}
+.gantt-row:hover{background:#122035}
+.gantt-label{font-size:11.5px;color:#c6d6ea;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.gantt-label .expand-icon{color:var(--muted);font-size:10px;opacity:.6}
+.gantt-track{height:18px;background:#0d1728;border-radius:4px;position:relative;overflow:hidden}
+.gantt-bar{position:absolute;top:0;bottom:0;border-radius:4px;opacity:.88}
+.gantt-bar.done{background:linear-gradient(90deg,#2ec4a6,#3ddbb4)}
+.gantt-bar.active{background:linear-gradient(90deg,#f4a94a,#ffc274);box-shadow:0 0 12px rgba(244,169,74,.4)}
+.gantt-bar.plan{background:linear-gradient(90deg,#3c5677,#506d94)}
+.gantt-bar.plan2{background:linear-gradient(90deg,#4a8cf4,#7fb0ff)}
+.hm{display:grid;grid-template-columns:38px repeat(5,1fr);gap:4px;max-width:820px}
+.hm-cell,.hm-cell-label{display:flex;align-items:center;justify-content:center;text-align:center;border-radius:6px;font-size:10.5px;font-weight:700;min-height:56px;padding:4px;flex-wrap:wrap;gap:2px}
+.hm-cell-label{background:transparent;color:var(--muted);font-size:10px;font-weight:600;min-height:auto}
+.hm-cell-label.top{color:#93a9c7}
+.hm-green{background:rgba(46,196,166,.15);border:1px solid rgba(46,196,166,.35);color:#4fe0c0}
+.hm-yellow{background:rgba(244,169,74,.13);border:1px solid rgba(244,169,74,.35);color:#ffc274}
+.hm-orange{background:rgba(244,138,60,.18);border:1px solid rgba(244,138,60,.45);color:#ffab63}
+.hm-red{background:rgba(239,91,107,.2);border:1px solid rgba(239,91,107,.55);color:#ff8b96}
+.hm-tag{font-size:9.5px;padding:1px 5px;border-radius:4px;background:rgba(0,0,0,.25)}
+.contractors{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cc{border:1px solid var(--line);border-radius:10px;padding:14px;background:#0d1728;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.cc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal)}
+.cc.cc-drill::before{background:var(--blue)}
+.cc.cc-closed::before{background:#3c5677}
+.cc.cc-closed{opacity:.85}
+.cc-h{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.cc-h .nm{font-weight:700;font-size:13px;color:#eaf3ff}
+.cc-h .ty{font-size:10px;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase}
+.cc-scope{font-size:11px;color:#9db2cf;line-height:1.45}
+.cc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:11px}
+.cc-grid .k{color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:600}
+.cc-grid .v{color:#eaf3ff;font-weight:600;font-size:12px}
+.cc-prog{margin-top:4px}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.meta-grid .item{display:flex;flex-direction:column;gap:3px}
+.meta-grid .k{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.meta-grid .v{font-size:15px;font-weight:700;color:#eaf3ff}
+.meta-grid .v small{font-size:11px;color:var(--muted);font-weight:500}
+.scorecard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.scorecard{border:1px solid var(--line);border-radius:10px;padding:14px;background:#0d1728;position:relative;overflow:hidden}
+.scorecard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.scorecard.sc-good::before{background:var(--teal)}
+.scorecard.sc-warn::before{background:var(--amber)}
+.scorecard.sc-bad::before{background:var(--red)}
+.scorecard .sc-h{display:flex;justify-content:space-between;align-items:start;gap:8px;margin-bottom:10px}
+.scorecard .sc-name{font-weight:700;font-size:13px;color:#eaf3ff}
+.scorecard .sc-role{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;font-weight:600}
+.scorecard .sc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 12px;margin-top:8px}
+.scorecard .sc-item{display:flex;flex-direction:column;gap:3px}
+.scorecard .sc-item .k{font-size:9.5px;color:var(--muted);text-transform:uppercase;font-weight:600}
+.scorecard .sc-item .v{font-size:13.5px;font-weight:700;color:#eaf3ff}
+#modal{display:none;position:fixed;inset:0;z-index:9999}
+.modal-overlay{position:absolute;inset:0;background:rgba(2,6,12,.85);backdrop-filter:blur(4px)}
+.modal-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#0f1725;border:1px solid #1e2c42;border-radius:14px;max-width:1200px;width:94%;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.85)}
+.modal-header{position:sticky;top:0;background:#0f1725;border-bottom:1px solid var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.modal-header h3{margin:0;font-size:15px;color:#eaf3ff;font-weight:700}
+.modal-close{background:transparent;border:1px solid var(--line);color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;transition:.15s}
+.modal-close:hover{background:#182742;color:#eaf3ff}
+#modalBody{padding:20px}
+#toast{position:fixed;bottom:24px;right:24px;background:#0f1725;border:1px solid #2ec4a6;border-radius:10px;padding:12px 20px;color:#4fe0c0;font-weight:600;font-size:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transform:translateY(20px);transition:.3s;z-index:10000;pointer-events:none;max-width:360px}
+#toast.show{opacity:1;transform:translateY(0)}
+#toast.error{border-color:#ef5b6b;color:#ff8b96}
+.entry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.entry-form{background:#0d1728;border:1px solid #1b2a41;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.entry-form h3{margin:0 0 4px 0;font-size:12px;color:#ffc274;text-transform:uppercase;letter-spacing:.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.entry-form label{font-size:10.5px;color:#9db2cf;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-top:2px}
+.entry-form input,.entry-form select{width:100%;font-size:12px;padding:8px 10px}
+.entry-form button{background:linear-gradient(135deg,#2ec4a6,#1b7fb8);color:#04121a;border:none;padding:9px 16px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;margin-top:6px}
+.entry-form button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(46,196,166,.4)}
+.entry-form button:active{transform:translateY(0)}
+.entry-form .hint{font-size:10px;color:#5d7291;line-height:1.4;margin-top:-2px}
+.schematic-wrap{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media (max-width:820px){.schematic-wrap{grid-template-columns:1fr}}
+.schematic-svg{background:linear-gradient(180deg,#0b1320 0%,#050a12 100%);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;align-items:center;justify-content:center}
+.schematic-info{font-size:12px;line-height:1.7}
+.schematic-info h4{margin:0 0 8px;font-size:12px;color:#93a9c7;text-transform:uppercase;letter-spacing:.5px}
+.schematic-info .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #1a2942}
+.schematic-info .row:last-child{border-bottom:none}
+.schematic-info .row b{color:#eaf3ff;font-weight:600}
+.schematic-note{margin-top:12px;padding:10px 12px;background:rgba(46,196,166,.08);border:1px solid rgba(46,196,166,.3);border-radius:8px;color:#9db2cf;font-size:11.5px;line-height:1.6}
+.view-schematic-btn{background:rgba(46,196,166,.12);border:1px solid rgba(46,196,166,.4);color:#4fe0c0;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+.view-schematic-btn:hover{background:rgba(46,196,166,.25)}
+footer{padding:0 22px 30px;color:#4f6480;font-size:10.5px;text-align:center;line-height:1.7;max-width:1920px;margin:0 auto}
+@media (max-width:1180px){.maprow{grid-template-columns:1fr}#map{height:480px}.charts{grid-template-columns:1fr}.gantt-header,.gantt-row{grid-template-columns:180px 1fr}}
+@media (max-width:640px){main{padding:12px}.topbar{padding:10px 12px;flex-direction:column;align-items:flex-start}.tabs{padding:6px 12px;top:auto;position:relative}.kpi .val{font-size:22px}.resume-name{font-size:26px}.gantt-header,.gantt-row{grid-template-columns:140px 1fr}}
+</style>
+</head>
+<body>
+
+<section class="resume-hero">
+  <div class="resume-inner">
+    <div>
+      <h2 class="resume-name">VAHID GHADERI</h2>
+      <p class="resume-title">Project Planner &amp; Controls Specialist <span>|</span> Cost Control, Risk &amp; Change Management <span>|</span> Power BI</p>
+      <p class="resume-desc">Project Controls and Business Intelligence Specialist with progressive experience across major EPC, oil &amp; gas upstream, energy, dam and mega-infrastructure projects. Experienced in Primavera P6 baseline schedules, CPM analysis, resource loading, progress measurement and Earned Value Management (EVM). Combines project planning and cost control capability with advanced Power BI, DAX, Power Query, Excel and VBA development.</p>
+      <div class="resume-links">
+        <a href="https://www.linkedin.com/in/vahidgha/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43c-1.14 0-2.07-.93-2.07-2.07s.93-2.07 2.07-2.07 2.07.93 2.07 2.07-.93 2.07-2.07 2.07zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0z"/></svg>LinkedIn</a>
+        <a href="https://au.seek.com/profiles/vahid-ghaderi-jk1bjkfml5" target="_blank" rel="noopener"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACUCAMAAABC4vDmAAAAkFBMVEUNOID///8AMX0AM34AL3wALXsAKnoANX8AKHkAIXcAJHgAHnYAAG8AGHQAJnkAG3Xy9Pfj5u3r7fMrRYeutMrMzdu4vNCbo7/b3+jT1+P5+vy+xNUaP4RkbJw5Uo6jqsNicZ+QmLgAD3Jte6VLXpRzeKOBjLAnOoF8gqlXapsACHAwS4pGVo9WYpYsP4M+TYt8Kx5pAAANGUlEQVR4nL1c14KqMBBFSAhIkSrNhiIrirv//3eXJIRiQZp3nrYoOUwmMycnhVtMMcMM3LWXnrLkZm829i3JTqm3dgPTmPRYbvQ3Qzc+329AU3QR8AhxhSHEA1FXNHC7n2M3/M+g/CjdqJoEBILl2ZAAJE3dpJH/v0BZ3tZWpDdwWtAkxd561vdB+c5OXb5z0CuXLdWdM9Rfw0AFF1vm+wJixsv2JfgWKKNwEuzto5a/YOGuAQOyP6h9PtxJTXfl+7lBGXukjHJSw10K2vf0Vj9Q61yeCInAkvP1bKCCgypMh4RNUA99Qv4zqNATxHkgYRMF73Om/wgqsFfzQcK2sj866xOoGEwYcq+NB/EkUP5dmRsSNuXeneM7QUU/8BuYOA7+RGNBeasZ8sBrQytvFCjjsvwWJGzLy/tM+haU9Z1wqk25vyU170D5uy+FU23w7124vwFlbr6OqUBlm0NA+dzs2emV8dxrX70EZXJgZDMIimDAkAXcS1+9AuXbY/0k/R3S7HdAz/ObV756AcoaHeNyioe5n+n9vwJ3L8bgMyjjPhYTTOkTwnxA78P7c756BnUZnZ9URkqiIVxHuXwG5Y3O40LOnmHehtSn5VPFeQQVaWMxcSBjD7H+BhVN7bE6P4Ayf8bXYKSzpwQDv/jjd4IaHeTYNLd8Sjxg+GGD9y5Q8aQijEqiGx2HflOJ34MKxiby0sCv5xtBOuIpIHgHKhydyZkhaaUpYyKAt8M3oLyZ5y1DrMVEG6CCmWac46zZgQ1QhxnnnMNNPLwCFalfaArC3u5Xo2dQYTJD7yFJO66qwYeWq+xkH3s+V0jCJ1D7GeYugPMCyz2VYYAEokj5Sc/hKO+fQHHT53jol6b09ZX8ykpauOuXaRB6BLWfYUK1YlFByoyYsjbMnlVH8dqgjHyGyXC7IPNV4IaHfjke5UYLlCNPx9SgLjtUlP56TpD2jSqnBWoIgX1nfE3yCJ+q+cilJyiwa4IKZslRNR3GIESHYTJ2fbONGjRA9X2VbhPjEkWC/c4nbEbg9B5E8FKD8u15NJ9yinWgKU8+Uc+5/eMV2X4Fao4wJ6bnp/hQTUZhHhmhn/ZfyWGhTkD1zG49DEGpMW0XVqp6HVTm+R0DZX2jFI801SpBjZ/qzW9kEohBbf8bu+NF8UNCFLYU1FxjDxsS+MbD0PJ41WoU/DVJ44PcGWRk/BWgouG1WKh9KwJQL92KP3mWCwwG3Hi+H2Vi+W+Y47Xu0Dx11mclIqDSzg/VDSrs6byWJCs6YHkpXkceLEfv8oTrnZtQX+hbmj3XNOGAP5ZMOxvUUwJq86L32Nsj3t6QFpGQOilFyOdmGFLqVjIonwoa8FSWFRs7Urgx5cmjqNj8eRHeO4IYbTCosJkQpCvxPbzHN/JFPTL8DP8JYSISaMR1pDHrtwCilPUtIs2qzBVr7CqxIpIWxsw3JgaddaeooNzCbegsILYOPKXLJnYQGaBGMQsHZ/K0U+EesdSTYonjjqwEa8Q1rFEqBdVzJlxam4JPZ2LU3AIUfjgzPlg4y7IfsP6iEKKmViIdppTs6fviZ5GBws9oS0GPfEquSMOi3TmPJsUFqHMjcwi5h/MDsgPDwX8WMTq3mDjzd9J8UriPz+rXv5YdFpJ+FVijJMnwdQxh7xdtVWZeO0AVncIZragTdBKygpBT/63StYeDh5OwqzzS0yJpzZXYX/E/yKePrMM8wtErFCYuh0JD7uksIcLd4N5IgQwphGUigD9JudCGJM/0PZokRa/wVejQHIBySjYDqknoDGNGvidWi9pmp9CHbibXW/5Bda5eahpbfdeSNM2YMAJtxwzNuOQqwoZEpHWiTkeQ8eOsmziAgHPHi5y0aQhr4oNECJhrsd5op3EmMnqFYGwahrW2P9BczeXW31xBQ5LeRCAL9+ymfSr/ypr7r7wFCT1oqO5xqfTxU9+zglQ8o5RS7vTVhT2+taYlyALXYC5I3m3PW/uxPMMTl03k5+0egdpxVT9wqeYZX0tB2m0dBO5JKz8v6Huc9P1YazuLz7gxshRQKrVV2tzv1bvyfBphAlX+StNnwGbfSlmhgx/SJP/H6lCAWqiEhNt1R54gli/Oq6paIjne105GB+3y4IcFbWOJimoae1rajmW1MzYEhFypMBElIFUZWqxbwjvacXYLA6JvhUSOxr90j0/kB5hZC+tMXEI5CRHZ4LmuuHgsl42QwSNWq1M+JjaVpFJ+HFYYn2QZm9u0MKGMZAhh75N2AJ56YzqAyFphiPlgyVBCHIxqmaQtkoFXrBEiBYFKCjLwR2FjBS04NqsOLoatHL9pgwIugQD6Uhepoi7oaRWrsQr0irrA5upxBNqgWt0HnUUqlizxB8fBmoG6VP2ix+XbFaAUBgp3EJ+8A4VZjtzYkmc8gWrlJfsh0JUriSWYRpg6FUXYXxj4kegXl3wTRzfaECRGLtSyZkDCXm29eEMKwh9lBB4brrdic5Fv3+y+ItBfpwSJzVbsbU7eAvxF5npHvAyImkKmJEJO+Hq4JZ/WGeMlXAVklVxF3uWvXsE+wybdegz0IiV8SJ6IpUa0uiolfklML5COTvgb+b57KxOVTLa2WSc6e1mlFFVA/6tXrqL0S6o5fHstrkieY8oMEit6IixtW6rea3lP9+kf6wspK9o1YrbYqsRhGUDkD6ByXdBeji3KzOSC3ErHgrhsbJrlj+pRrUubvoyjyLkxAgeAg2GZ3sMOUjHlvIFLq1MM6bKsCI1f/7aH7e0RQEFdvkryPtlL6lKQvKl0eJAJAH4mJQUdnrpu/GCo9eaSdmx21zE/XbKPy7kweDfF+tB0/R1YWPULAL+7n2qJjwdpFDg7NpLA79oIF0bwYX8Oss2HyWiHgWoOIGg3Rv+RnjpOKpWP0Le4tETlriIxoWN+T9MW/8tSwKlzwOPJaGvaXv+HDWz4w1MpCGYenVRygu1alvtHyhBlUC5Vk8CBJiKLSEZow6pbTJlHzRo6V6f484PAwYlHAgHkl1/KxBwzIIUIOGXNKuohaczEwcOq7Jo0e2WuWBM+VUtBRFrY1mWlUwoiAkdLCroEuBBjQhZgdIQRWMdKXTrAurLGReI+MuJG0NqsUZOoJG0piJELgrJTCooeRDMmBWGi0odPQVZzcWVpL61xD1KQ0lcKIqJZU14UMgevOKE/MyT0g6gqWL8TtqR5LOqxtjHxurY8VS39EilIqKUgHLZ9PYWfwpWMmvUfFS74n4yKnqvYdYhGQpjGnvQ0JP0SQK5uaU9G+ZHRur3ENbmJhR5iat+xFiSlbyVrxBKvKJRpB+ancqgjzrEsh86ToIM9GNFPC+XGW5+IXJggUqMpAFajz+oafaVk3VPcR1X5R4qmsQ3Y2sHzTsfyFymPjIW1L2Vu3iYdaFxoshQEFmSHjjzFxP1pyyBAbwgrPPi1f2quBRPPSauVNv5nb4ShEdy7cidbBpl1wQi16BUvy2L9O1ptDqf82FmSqwWj/7e0hgD40CvV0tqMi5BTrV6EnG+59snQwNdtLNfOt7gGFK1xQEq8bnbKkIMSzYXtmbYAFFnj7Lj7pJKCLjhA1nb/wd3cAjDTZgk868dVxaPTuGNZJK3+y+2tzRLzhHqlYVywr+p5etB3bsK3tpXME+oaQ+Fi19RlxeirFj5swJljq1K3FNTDHrcqLbzp079uKaiHPW7qWizQdFcdq+7D3QUrqa5n9z1vf+vkOD1tyVj5qR3obr9eeLFRkChbU1GRQDVSKhZrMX2y2e+csFArtfXm0/X0XIXkg7eO80oKIjsC9r/93latldmZt+kK+qrBVcBVXak9z+W+3qY7eTf6NHuzoXnivv1p1tq7P+8m+dEm2MYbUHTaNNHGpTv49jjB9A7klzKQ+9zv8GByungPatF3R/Rrk+74hZ3BUQCTRRcof8JhHqwskYeY+rCHfDrMs4gmHL44stmmM0xxXn049sQUrjGGdz6V/h7E+ZfxI4bno3TnscH+IAX1NeX8BOHFocOxwS5UotkQT8Gkz6HD8cczryNiCtx6Hc8sXnQzLrODA31pqz9h7H2Qdfwx5OU9CBfGuv87vTmIPO/haMj95X/9z+8MOhyNe3BkXKEBXB++7Lv3oBb+7fsH7m8DD9wX0Zp8+2qCZPDVBEW+On/3EofziEscCnvcrjOjITbVGQxqsf7exSCd9/N8uEIl+YrGJycTrlBZYG1idt4uwPRDoz2u5Zl5FCq/k6/lwbsdwIyRBfn48yVUfa56crPrTEcz0DVzP7f3fy/FUma8FGuBrw8Dk68Pk8G814dh83J5QicKct51O9BYUAvDuY29kg6ot+9cSYfNPW+Gu0uQN+c+4T0WVJHj9zdVH3LNoV446bvXHBIbeCHkm/uAZga1wFdnXoC6El/sM2IO4sWVCi7/7+rM0owoPSe2rsm6WN3riQQg6rKm28k5jcbffjoeFAFmBq4Tp4dkZ284bmPvkkMaO5OvY/0HE0bXlvT1uAQAAAAASUVORK5CYII=" alt="Seek">Seek Profile</a>
+      </div>
+      <div class="resume-compact">
+        <div class="rc-item"><span class="rc-dot"></span><span><b>P6 &amp; EVM:</b> Baseline schedules, CPM, resource loading, EAC/ETC, CPI/SPI.</span></div>
+        <div class="rc-item"><span class="rc-dot"></span><span><b>Power BI &amp; DAX:</b> Executive dashboards, Power Query ETL, 50% faster reporting.</span></div>
+        <div class="rc-item"><span class="rc-dot"></span><span><b>Cost &amp; Risk:</b> CBS mapping, variance control, QRA, EOT &amp; variation claims.</span></div>
+        <div class="rc-item"><span class="rc-dot"></span><span><b>Tools:</b> Primavera P6, MS Project, Pertmaster, SQL, Python, VBA.</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="resume-note"><b>Portfolio project — synthetic data notice.</b><br>This dashboard is a demonstration piece designed and built by <b>Vahid Ghaderi</b> to showcase integrated project management reporting for an oil field development (IPC model, Khuzestan, Iran). All project data — including wells, costs, schedules, production figures, risks, contractors and financial results — are <b>entirely synthetic</b> and generated for illustrative purposes only.<br><span class="synthetic">100% SYNTHETIC DATA — PORTFOLIO DEMO</span></div>
+      <div class="resume-badge">KFD-1 · 20-Year Development Plan · 130 wells · Data Date: 01 Dec 2026</div>
+    </div>
+  </div>
+</section>
+
+<header class="topbar">
+  <div class="brand"><div class="logo">K1</div><div><h1>KARUN FIELD DEVELOPMENT — 20-YEAR DEVELOPMENT PLAN</h1><p>IPC · KHUZESTAN · 130 WELLS · 20-YEAR HORIZON · DATA DATE: 01 DEC 2026</p></div></div>
+  <div class="meta">
+    <span class="pill live"><span class="dot"></span>DATA DATE · <b>01 DEC 2026</b></span>
+    <span class="pill">REV <b>09.0</b></span>
+    <span class="pill">CURRENCY <b>USD</b> · <b>MILLION</b></span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="overview">Overview</button>
+  <button class="tab-btn" data-tab="financial">Financial</button>
+  <button class="tab-btn" data-tab="schedule">Schedule</button>
+  <button class="tab-btn" data-tab="cost">Cost &amp; EVM</button>
+  <button class="tab-btn" data-tab="contractor">Contractors</button>
+  <button class="tab-btn" data-tab="rig">Rigs</button>
+  <button class="tab-btn" data-tab="risk">Risk</button>
+  <button class="tab-btn" data-tab="procurement">Procurement</button>
+  <button class="tab-btn" data-tab="qhse">QHSE</button>
+  <button class="tab-btn" data-tab="resources">Resources</button>
+  <button class="tab-btn" data-tab="wells">Well Register</button>
+  <button class="tab-btn entry-tab" data-tab="entry">⚡ Data Entry</button>
+</nav>
+
+<main>
+
+<section id="tab-overview" class="tab-content active">
+  <section class="kpis" id="kpis"></section>
+  <section class="maprow">
+    <div class="card">
+      <div class="card-h">
+        <h2>Field Map</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <select class="map-filter" id="mapFilterContr"><option value="">All contractors</option></select>
+          <select class="map-filter" id="mapFilterForm"><option value="">All formations</option></select>
+          <select class="map-filter" id="mapFilterRig"><option value="">All rigs</option></select>
+          <select class="map-filter" id="mapFilterStatus">
+            <option value="">All statuses</option>
+            <option value="Drilled">Drilled</option>
+            <option value="Drilling">Drilling</option>
+            <option value="Planned">Planned</option>
+          </select>
+          <span class="sub" id="mapStat"></span>
+        </div>
+      </div>
+      <div id="map"></div>
+    </div>
+    <aside class="side">
+      <div class="card">
+        <div class="card-h"><h2>Legend &amp; Layers</h2></div>
+        <div class="card-b">
+          <div class="legend">
+            <div class="lg"><span class="sw built"></span> <b style="color:#4fe0c0">Built pad</b> — solid green + ✓ (drilled or drilling)</div>
+            <div class="lg"><span class="sw construction"></span> <b style="color:#ffc274">Under construction</b> — pulsing amber + 🚧</div>
+            <div class="lg"><span class="sw planned-pad"></span> <b style="color:#c6d6ea">Planned pad</b> — gray dashed outline</div>
+            <div class="lg"><span class="sw well-drilled"></span> Drilled well</div>
+            <div class="lg"><span class="sw well-drilling"></span> Drilling well (pulsing)</div>
+            <div class="lg"><span class="sw well-planned"></span> Planned well</div>
+            <div class="lg"><span class="sw ln dash"></span> Rig trajectory (solid = actual, dashed = forecast)</div>
+            <div class="lg"><span class="sw" style="background:#9b6ef3"></span> Manifold · <span class="sw" style="background:#f4a94a;margin-left:6px"></span> CPF · <span class="sw" style="background:#ef5b6b;margin-left:6px"></span> Delivery</div>
+          </div>
+          <div style="height:1px;background:var(--line);margin:12px 0"></div>
+          <div class="toggles">
+            <label class="tg"><input type="checkbox" id="lyrPads" checked> Pads (all)</label>
+            <label class="tg"><input type="checkbox" id="lyrWells" checked> Wells</label>
+            <label class="tg"><input type="checkbox" id="lyrRigLines"> Rig trajectories</label>
+            <label class="tg"><input type="checkbox" id="lyrPipe" checked> Pipelines</label>
+            <label class="tg"><input type="checkbox" id="lyrMan" checked> Manifolds</label>
+            <label class="tg"><input type="checkbox" id="lyrCpf" checked> CPF &amp; Delivery</label>
+            <label class="tg"><input type="checkbox" id="lyrLabels" checked> Pad labels</label>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="min-height:0"><div class="card-h"><h2>Well Pad Status</h2><span class="sub" id="padListCount">130 pads</span></div><div class="card-b"><div class="padlist" id="padList"></div></div></div>
+    </aside>
+  </section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Well Status</h2><span class="sub">as of data date</span></div><div class="card-b"><div class="chartbox"><canvas id="chStatus"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>EVM S-Curve</h2><span class="sub">solid: actual · dashed: forecast</span></div><div class="card-b"><div class="chartbox"><canvas id="chScurve"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>CPI / SPI by WBS</h2></div><div class="card-b"><div class="chartbox"><canvas id="chPerf"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Cumulative Wells Drilled</h2></div><div class="card-b"><div class="chartbox"><canvas id="chWells"></canvas></div></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Production Profile — Planned vs Actual + Forecast</h2><span class="sub">production rate + cumulative production</span></div>
+    <div class="card-b"><div class="chartbox tall"><canvas id="chProdProfile"></canvas></div></div>
+  </section>
+</section>
+
+<section id="tab-financial" class="tab-content">
+  <section class="kpis" id="finKpis"></section>
+  <section class="card"><div class="card-h"><h2>Financial &amp; Production Model — Base Case</h2></div><div class="meta-grid" id="finMeta"></div></section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Annual Oil Production Rate</h2></div><div class="card-b"><div class="chartbox"><canvas id="chProdRate"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Cumulative Production</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCumProd"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Annual Cash Flow</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCash"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Cumulative Net Cash Flow</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCum"></canvas></div></div></div>
+  </section>
+  <section class="card"><div class="card-h"><h2>CAPEX Breakdown</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCapex"></canvas></div></div></section>
+  <section class="card">
+    <div class="card-h"><h2>Annual Financial Summary</h2></div>
+    <div class="tblwrap" style="max-height:420px"><table id="finTable"><thead><tr>
+      <th class="sortable">Year</th><th class="sortable num">Planned Prod</th><th class="sortable num">Actual+Fcst Prod</th>
+      <th class="sortable num">Gross Revenue</th><th class="sortable num">Royalty</th>
+      <th class="sortable num">OPEX</th><th class="sortable num">CAPEX</th>
+      <th class="sortable num">Net CF</th><th class="sortable num">Cumulative</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-schedule" class="tab-content">
+  <section class="card"><div class="card-h"><h2>Project Phases — Click any phase to drill down</h2><span class="sub">2023 → 2042 · 20 years</span></div><div class="card-b"><div class="gantt" id="gantt"></div></div></section>
+  <section class="card"><div class="card-h"><h2>Key Milestones</h2></div><div class="card-b"><div class="mslist" id="msList"></div></div></section>
+</section>
+
+<section id="tab-cost" class="tab-content">
+  <section class="kpis" id="evmKpis"></section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Contractor EVM S-Curve</h2></div><div class="card-b"><div class="chartbox"><canvas id="chContrEVM"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>EAC Waterfall</h2></div><div class="card-b"><div class="chartbox"><canvas id="chWaterfall"></canvas></div></div></div>
+  </section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>CPI / SPI Trend</h2></div><div class="card-b"><div class="chartbox"><canvas id="chTrend"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Forecast Cone</h2></div><div class="card-b"><div class="chartbox"><canvas id="chForecast"></canvas></div></div></div>
+  </section>
+  <section class="card"><div class="card-h"><h2>Monthly Cost Flow</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCostFlow"></canvas></div></div></section>
+  <section class="card">
+    <div class="card-h"><h2>WBS Cost Breakdown</h2><span class="sub" id="costSub"></span></div>
+    <div class="tblwrap"><table id="costTable"><thead><tr>
+      <th class="sortable">WBS</th><th class="sortable">Cost Package</th>
+      <th class="sortable num">BAC</th><th class="sortable num">PV</th><th class="sortable num">EV</th><th class="sortable num">AC</th>
+      <th class="sortable num">CV</th><th class="sortable num">SV</th><th class="sortable num">CPI</th><th class="sortable num">SPI</th>
+      <th class="sortable num">EAC</th><th class="sortable num">VAC</th><th class="sortable" style="width:150px">% Complete</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Contractor EVM Summary</h2></div>
+    <div class="tblwrap"><table id="contractorEvmTable"><thead><tr>
+      <th class="sortable">Contractor</th><th class="sortable">Type</th>
+      <th class="sortable num">BAC</th><th class="sortable num">PV</th><th class="sortable num">EV</th><th class="sortable num">AC</th>
+      <th class="sortable num">CPI</th><th class="sortable num">SPI</th>
+      <th class="sortable num">EAC</th><th class="sortable num">VAC</th><th class="sortable" style="width:150px">% Complete</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-contractor" class="tab-content">
+  <section class="kpis" id="contrKpis"></section>
+  <section class="card"><div class="card-h"><h2>Contractor Scorecards</h2></div><div class="card-b"><div class="scorecard-grid" id="contractorScorecards"></div></div></section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Wells by Contractor — On-Time vs Delayed</h2></div><div class="card-b"><div class="chartbox"><canvas id="chContrWells"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Average Delay per Contractor</h2></div><div class="card-b"><div class="chartbox"><canvas id="chContrDelay"></canvas></div></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Delay Analysis &amp; Financial Impact</h2><span class="sub" id="delaySub"></span></div>
+    <div class="tblwrap"><table id="delayTable"><thead><tr>
+      <th class="sortable">Contractor</th><th class="sortable num">Wells</th><th class="sortable num">Planned Days</th>
+      <th class="sortable num">Actual/Fcst</th><th class="sortable num">Delay</th>
+      <th class="sortable num">On-Time</th><th class="sortable num">Delayed</th>
+      <th class="sortable num">Delay Cost</th><th class="sortable num">Deferred Rev</th><th class="sortable num">Total Impact</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Contractor Financial Position</h2></div>
+    <div class="tblwrap"><table id="contractorFinTable"><thead><tr>
+      <th class="sortable">Contractor</th><th class="sortable">Type</th>
+      <th class="sortable num">Value</th><th class="sortable num">Invoiced</th>
+      <th class="sortable num">Paid</th><th class="sortable num">Retention</th>
+      <th class="sortable num">Outstanding</th>
+      <th class="sortable num">0-30d</th><th class="sortable num">30-60d</th>
+      <th class="sortable num">60-90d</th><th class="sortable num">90d+</th>
+      <th class="sortable num">Overrun</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Cash Position</h2></div><div class="card-b"><div class="chartbox"><canvas id="chCashFlowContr"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Payment Aging</h2></div><div class="card-b"><div class="chartbox"><canvas id="chAging"></canvas></div></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Drilling Records</h2>
+      <div class="filters">
+        <select id="drillFilterContr"><option value="">All contractors</option></select>
+        <select id="drillFilterRig"><option value="">All rigs</option></select>
+        <select id="drillFilterStatus"><option value="">All statuses</option><option value="Drilled">Drilled</option><option value="Drilling">Drilling</option><option value="Planned">Planned</option></select>
+      </div>
+    </div>
+    <div class="tblwrap"><table id="drillRecordsTable"><thead><tr>
+      <th class="sortable">Well</th><th class="sortable">Contractor</th><th class="sortable">Rig</th><th class="sortable">Status</th>
+      <th class="sortable">Formation</th><th class="sortable num">Planned Days</th><th class="sortable num">Actual/Fcst</th>
+      <th class="sortable num">Delay</th><th class="sortable">Spud</th><th class="sortable">Completion</th>
+      <th class="sortable num">AFE</th><th class="sortable num">Actual</th><th class="sortable num">Var.</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Production Records — Drilled Wells</h2>
+      <div class="filters">
+        <select id="prodFilterContr"><option value="">All contractors</option></select>
+        <select id="prodFilterRig"><option value="">All rigs</option></select>
+      </div>
+    </div>
+    <div class="tblwrap"><table id="prodRecordsTable"><thead><tr>
+      <th class="sortable">Well</th><th class="sortable">Contractor</th><th class="sortable">Rig</th>
+      <th class="sortable">Formation</th><th class="sortable">Completion</th>
+      <th class="sortable num">Days on Prod</th><th class="sortable num">Initial Rate</th>
+      <th class="sortable num">Cumulative (kbbl)</th><th class="sortable num">Revenue</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-rig" class="tab-content">
+  <section class="kpis" id="rigKpis"></section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>Rig Wells Drilled</h2></div><div class="card-b"><div class="chartbox"><canvas id="chRigWells"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Rig Avg Days / Well</h2></div><div class="card-b"><div class="chartbox"><canvas id="chRigDays"></canvas></div></div></div>
+  </section>
+  <section class="card"><div class="card-h"><h2>Rig Activity Timeline</h2></div><div class="card-b"><div class="gantt" id="rigGantt"></div></div></section>
+  <section class="card">
+    <div class="card-h"><h2>Rig Detail</h2></div>
+    <div class="tblwrap"><table id="rigTable"><thead><tr>
+      <th class="sortable">Rig</th><th class="sortable">Contractor</th>
+      <th class="sortable num">Wells</th><th class="sortable num">Drilled</th><th class="sortable num">Drilling</th><th class="sortable num">Planned</th>
+      <th class="sortable num">Total Days</th><th class="sortable num">Avg Days/Well</th>
+      <th class="sortable num">Delay</th><th class="sortable">First Spud</th><th class="sortable">Last Activity</th><th class="sortable">Current Well</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-risk" class="tab-content">
+  <section class="kpis" id="riskKpis"></section>
+  <section class="card"><div class="card-h"><h2>Risk Heat Map</h2></div><div class="card-b">
+    <div class="hm" id="heatMap"></div>
+    <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;font-size:11px;color:var(--muted)">
+      <span><span class="sw" style="background:#4fe0c0"></span> Low (1–4)</span>
+      <span><span class="sw" style="background:#ffc274"></span> Medium (5–9)</span>
+      <span><span class="sw" style="background:#ffab63"></span> High (10–14)</span>
+      <span><span class="sw" style="background:#ff8b96"></span> Critical (15–25)</span>
+    </div>
+  </div></section>
+  <section class="card">
+    <div class="card-h"><h2>Risk Register</h2><span class="sub" id="riskSub"></span></div>
+    <div class="tblwrap"><table id="riskTable"><thead><tr>
+      <th class="sortable">ID</th><th class="sortable">Risk</th><th class="sortable">Category</th>
+      <th class="sortable num">P</th><th class="sortable num">I</th><th class="sortable num">Score</th>
+      <th class="sortable">Owner</th><th class="sortable">Response</th><th class="sortable">Status</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-procurement" class="tab-content">
+  <section class="kpis" id="procKpis"></section>
+  <section class="card"><div class="card-h"><h2>Contractor Overview</h2></div><div class="card-b"><div class="contractors" id="contractorCards"></div></div></section>
+  <section class="card">
+    <div class="card-h"><h2>Contract Register</h2></div>
+    <div class="tblwrap"><table id="contractTable"><thead><tr>
+      <th class="sortable">Contractor</th><th class="sortable">Type</th><th class="sortable">Scope</th>
+      <th class="sortable num">Value</th><th class="sortable num">Invoiced</th><th class="sortable num">Paid</th>
+      <th class="sortable num">Retention</th><th class="sortable num">Outstanding</th>
+      <th class="sortable" style="width:150px">Progress</th><th class="sortable">Status</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-qhse" class="tab-content">
+  <section class="kpis" id="hseKpis"></section>
+  <section class="charts">
+    <div class="card"><div class="card-h"><h2>HSE Trend</h2></div><div class="card-b"><div class="chartbox"><canvas id="chHSE"></canvas></div></div></div>
+    <div class="card"><div class="card-h"><h2>Quality Snapshot</h2></div><div class="card-b"><div class="chartbox"><canvas id="chNcr"></canvas></div></div></div>
+  </section>
+  <section class="card">
+    <div class="card-h"><h2>Open NCRs</h2></div>
+    <div class="tblwrap" style="max-height:340px"><table id="ncrTable"><thead><tr>
+      <th class="sortable">ID</th><th class="sortable">Date</th><th class="sortable">Package</th><th class="sortable">Description</th>
+      <th class="sortable">Disposition</th><th class="sortable">Owner</th><th class="sortable">Status</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-resources" class="tab-content">
+  <section class="card"><div class="card-h"><h2>Manpower</h2></div><div class="card-b"><div class="chartbox tall"><canvas id="chManpower"></canvas></div></div></section>
+  <section class="card"><div class="card-h"><h2>Stakeholders</h2></div>
+    <div class="tblwrap"><table id="stakeTable"><thead><tr>
+      <th class="sortable">Stakeholder</th><th class="sortable">Type</th><th class="sortable">Influence</th><th class="sortable">Interest</th>
+      <th class="sortable">Strategy</th><th class="sortable">Engagement</th><th class="sortable">Status</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card"><div class="card-h"><h2>Communications Plan</h2></div>
+    <div class="tblwrap"><table id="commTable"><thead><tr>
+      <th class="sortable">Audience</th><th class="sortable">Deliverable</th><th class="sortable">Frequency</th>
+      <th class="sortable">Format</th><th class="sortable">Owner</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-wells" class="tab-content">
+  <section class="card">
+    <div class="card-h">
+      <h2>Well Register</h2>
+      <div class="filters">
+        <input type="text" id="wSearch" placeholder="Search…">
+        <select id="wPad"><option value="">All pads</option></select>
+        <select id="wContr"><option value="">All contractors</option></select>
+        <select id="wRig"><option value="">All rigs</option></select>
+        <button class="chip on" data-f="all">All</button>
+        <button class="chip" data-f="Drilled">Drilled</button>
+        <button class="chip" data-f="Drilling">Drilling</button>
+        <button class="chip" data-f="Planned">Planned</button>
+      </div>
+    </div>
+    <div class="tblwrap" style="max-height:640px"><table id="wellTable"><thead><tr>
+      <th class="sortable">Well</th><th class="sortable">Pad</th><th class="sortable">Status</th>
+      <th class="sortable">Contractor</th><th class="sortable">Rig</th><th class="sortable">Formation</th>
+      <th class="sortable num">Planned Days</th><th class="sortable num">Actual/Fcst</th><th class="sortable num">Delay</th>
+      <th class="sortable">Spud</th><th class="sortable">Completion</th>
+      <th class="sortable" style="width:120px">Progress</th>
+      <th class="sortable num">AFE</th><th class="sortable num">Actual</th>
+      <th>Schematic</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+</section>
+
+<section id="tab-entry" class="tab-content">
+  <section class="card">
+    <div class="card-h"><h2>⚡ Data Entry — Live Dashboard Updates</h2><span class="sub">Changes apply immediately across all tabs</span></div>
+    <div class="card-b">
+      <div class="entry-grid">
+
+        <div class="entry-form">
+          <h3>🛢️ Well Operations — Start</h3>
+          <label>Planned well:</label>
+          <select id="startDrillWell"></select>
+          <button onclick="startDrilling()">▶ Start Drilling (spud today)</button>
+          <p class="hint">Sets spud to data date, status → Drilling, assigns next available rig.</p>
+        </div>
+
+        <div class="entry-form">
+          <h3>📊 Well Operations — Progress</h3>
+          <label>Drilling well:</label>
+          <select id="updateProgressWell"></select>
+          <label>Current depth (m):</label>
+          <input type="number" id="updateDepthInput" min="0" step="10" placeholder="e.g. 3200">
+          <button onclick="updateDrillDepth()">↻ Update Depth</button>
+          <p class="hint">Updates current drilling depth &amp; % progress on schematic &amp; dashboard.</p>
+        </div>
+
+        <div class="entry-form">
+          <h3>✓ Well Operations — Complete</h3>
+          <label>Drilling well:</label>
+          <select id="completeDrillWell"></select>
+          <button onclick="completeDrilling()">✓ Mark Complete</button>
+          <p class="hint">Sets completion date to data date, status → Drilled, starts production.</p>
+        </div>
+
+        <div class="entry-form">
+          <h3>💰 Cost / Invoice</h3>
+          <label>Contractor:</label>
+          <select id="invoiceContr"></select>
+          <label>Invoice Amount (M$):</label>
+          <input type="number" id="invoiceAmt" step="0.1" min="0" placeholder="0.0">
+          <label>Paid Amount (M$):</label>
+          <input type="number" id="paidAmt" step="0.1" min="0" placeholder="0.0">
+          <button onclick="logInvoice()">+ Log Invoice / Payment</button>
+        </div>
+
+        <div class="entry-form">
+          <h3>🏢 Add New Contractor</h3>
+          <label>Name:</label>
+          <input type="text" id="newContrName" placeholder="e.g. Dana Drilling Co.">
+          <label>Type:</label>
+          <select id="newContrType">
+            <option>Drilling Contractor</option>
+            <option>Surface / EPC Contractor</option>
+          </select>
+          <label>Contract Value (M$):</label>
+          <input type="number" id="newContrValue" step="1" min="0" placeholder="0">
+          <button onclick="addContractor()">+ Add Contractor</button>
+        </div>
+
+        <div class="entry-form">
+          <h3>📈 Update Production</h3>
+          <label>Drilled well:</label>
+          <select id="prodWellSel"></select>
+          <label>New Rate (bbl/d):</label>
+          <input type="number" id="prodRateInput" step="100" min="0" placeholder="2500">
+          <button onclick="updateProduction()">↻ Update Rate</button>
+        </div>
+
+        <div class="entry-form">
+          <h3>⚠️ Add New Risk</h3>
+          <label>Description:</label>
+          <input type="text" id="newRiskDesc" placeholder="Risk description…">
+          <label>Category:</label>
+          <select id="newRiskCat">
+            <option>Cost</option><option>Schedule</option><option>Technical</option>
+            <option>External</option><option>Financial</option><option>HSE</option>
+            <option>Procurement</option><option>Resource</option><option>Stakeholder</option><option>IT</option>
+          </select>
+          <label>Probability (1-5):</label>
+          <input type="number" id="newRiskP" min="1" max="5" value="3">
+          <label>Impact (1-5):</label>
+          <input type="number" id="newRiskI" min="1" max="5" value="3">
+          <button onclick="addRisk()">+ Add Risk</button>
+        </div>
+
+        <div class="entry-form">
+          <h3>🔧 Set Well Parameters</h3>
+          <label>Well:</label>
+          <select id="paramWellSel"></select>
+          <label>Planned Days:</label>
+          <input type="number" id="paramPlannedDays" min="1" step="1">
+          <label>AFE Budget (M$):</label>
+          <input type="number" id="paramBudget" min="0" step="0.1">
+          <button onclick="updateWellParams()">↻ Update</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</section>
+
+</main>
+
+<div id="modal"><div class="modal-overlay" onclick="closeModal()"></div><div class="modal-content"><div class="modal-header"><h3 id="modalTitle"></h3><button class="modal-close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<div id="toast"></div>
+
+<footer>
+  KFD-1 Integrated PM Dashboard · Designed and built by <b>Vahid Ghaderi</b> · <b>All data is synthetic</b> for portfolio demo · Data Date: <b>01 Dec 2026</b>
+</footer>
+
+<script>
+/* ============================================================
+   0. UTILITIES
+   ============================================================ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const rand = mulberry32(20260630);
+const rr  = (a,b)=>a+rand()*(b-a);
+const ri  = (a,b)=>Math.floor(rr(a,b+1));
+const addDays=(d,n)=>{const x=new Date(d.getTime());x.setUTCDate(x.getUTCDate()+Math.round(n));return x;};
+const fmtD = d=> d ? d.toISOString().slice(0,10) : '—';
+const nf   = (n,dp=0)=> Number(n).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const daysBetween = (a,b)=> Math.round((b-a)/86400000);
+
+const DATA_DATE = new Date('2026-12-01T00:00:00Z');
+const PROJECT_START = new Date('2023-01-01T00:00:00Z');
+const PROJECT_END = new Date('2042-12-31T00:00:00Z');
+
+/* ============================================================
+   1. STATIC CONFIG
+   ============================================================ */
+const FIELD = { latMin:31.11, latMax:31.45, lngMin:48.06, lngMax:48.44 };
+const CPF      = { id:'CPF', name:'Central Processing Facility', lat:31.090, lng:48.490, cap:'320,000 bbl/d' };
+const DELIVERY = { id:'DP',  name:'Oil Delivery / Export Point', lat:31.083, lng:48.503, cap:'320,000 bbl/d' };
+const MANIFOLDS = [
+  { id:'M-1', name:'Manifold M-1 (North)',   lat:31.370, lng:48.200, cap:'120 kbbl/d' },
+  { id:'M-2', name:'Manifold M-2 (Central)', lat:31.280, lng:48.300, cap:'130 kbbl/d' },
+  { id:'M-3', name:'Manifold M-3 (South)',   lat:31.180, lng:48.220, cap:'110 kbbl/d' }
+];
+const KM_PER_DEG_LAT = 111;
+const KM_PER_DEG_LNG = 111 * Math.cos(31.3 * Math.PI/180);
+const distKm = (a,b)=> Math.hypot((a.lat-b.lat)*KM_PER_DEG_LAT, (a.lng-b.lng)*KM_PER_DEG_LNG);
+
+const PADS_GEN = [];
+let attempts = 0;
+while(PADS_GEN.length < 130 && attempts < 200000){
+  attempts++;
+  const cand = { lat: rr(FIELD.latMin, FIELD.latMax), lng: rr(FIELD.lngMin, FIELD.lngMax) };
+  if(!PADS_GEN.some(p => distKm(cand, p) < 3.0)) PADS_GEN.push(cand);
+}
+if(PADS_GEN.length < 130){
+  const COLS = 13, ROWS = 13;
+  for(let r=0; r<ROWS && PADS_GEN.length<130; r++){
+    for(let c=0; c<COLS && PADS_GEN.length<130; c++){
+      PADS_GEN.push({ lat: FIELD.latMax - r*(FIELD.latMax-FIELD.latMin)/(ROWS-1)+rr(-0.008,0.008),
+                     lng: FIELD.lngMin + c*(FIELD.lngMax-FIELD.lngMin)/(COLS-1)+rr(-0.008,0.008) });
+    }
+  }
+}
+const PADS_FINAL = PADS_GEN.slice(0,130);
+
+function nearestManifold(lat, lng){
+  let best = MANIFOLDS[0], bestD = Infinity;
+  MANIFOLDS.forEach(m=>{ const d = Math.hypot(m.lat-lat, m.lng-lng); if(d < bestD){ bestD = d; best = m; }});
+  return best.id;
+}
+const formationForLat = lat => lat>31.36?'Sarvak':lat>31.28?'Ilam':lat>31.20?'Fahliyan':'Gadvan';
+const DEPTH_RANGE = {'Sarvak':[4050,4480],'Ilam':[3850,4250],'Fahliyan':[4280,4680],'Gadvan':[4480,4820]};
+const PLANNED_DURATION = {'Sarvak':[58,85],'Ilam':[70,95],'Fahliyan':[85,120],'Gadvan':[100,135]};
+const EXPECTED_RATE = {'Sarvak':3200,'Ilam':2400,'Fahliyan':2800,'Gadvan':2000};
+const RIG_COLORS = ['#a855f7','#06b6d4','#f59e0b','#ec4899','#10b981','#ef4444','#3b82f6','#f97316','#8b5cf6','#22c55e'];
+const NIDC_RIGS  = ['Fath‑59','Fath‑63','Fath‑77','Shams‑101','Morvarid‑2'];
+const PEDEX_RIGS = ['Shams‑104','Iran‑e‑Hormoz','Tabnak‑3','Alborz‑2'];
+
+/* ============================================================
+   2. GENERATE WELLS (20-year campaign)
+   ============================================================ */
+const CAMPAIGNS = [
+  { count:36, start:'2023-07-01', end:'2026-11-15' },
+  { count:40, start:'2027-01-01', end:'2030-06-30' },
+  { count:30, start:'2031-01-01', end:'2034-12-31' },
+  { count:24, start:'2036-01-01', end:'2041-06-30' }
+];
+const CONTRACTOR_DELAY = {
+  'NIDC':  {mean: 0.06, std: 0.08, dayRate: 0.085},
+  'PEDEX': {mean: 0.14, std: 0.11, dayRate: 0.095}
+};
+
+const PADS = [], WELLS = [];
+
+PADS_FINAL.forEach((p, idx)=>{
+  const padId = `P-${String(idx+1).padStart(3,'0')}`;
+  const target = formationForLat(p.lat);
+  const dr = DEPTH_RANGE[target];
+  const depth = Math.round(rr(dr[0], dr[1])/10)*10;
+  const budget = +((depth/1000)*2.0 + rr(2.5,4.0)).toFixed(1);
+  const manifold = nearestManifold(p.lat, p.lng);
+  const contractor = p.lat > 31.28 ? 'NIDC' : 'PEDEX';
+  const [minD, maxD] = PLANNED_DURATION[target];
+  const depthRatio = (depth - dr[0]) / (dr[1] - dr[0]);
+  const plannedDays = Math.round(minD + depthRatio * (maxD - minD));
+  const profile = CONTRACTOR_DELAY[contractor];
+  const seed = padId.split('').reduce((a,c)=>a+c.charCodeAt(0), 0);
+  const delayFactor = profile.mean + ((seed % 100) / 100 - 0.5) * profile.std * 2;
+  const forecastDays = Math.round(plannedDays * (1 + Math.max(-0.03, delayFactor)));
+
+  let campIdx = 0, wellInCamp = 0, campSize = 36;
+  if(idx < 36){ campIdx = 0; wellInCamp = idx; campSize = 36; }
+  else if(idx < 76){ campIdx = 1; wellInCamp = idx-36; campSize = 40; }
+  else if(idx < 106){ campIdx = 2; wellInCamp = idx-76; campSize = 30; }
+  else { campIdx = 3; wellInCamp = idx-106; campSize = 24; }
+  const camp = CAMPAIGNS[campIdx];
+  const campStart = new Date(camp.start);
+  const campEnd = new Date(camp.end);
+  const campSpan = daysBetween(campStart, campEnd);
+  const spud = addDays(campStart, Math.round(campSpan * wellInCamp / Math.max(1, campSize-1)) + rr(-8,8));
+  const completion = addDays(spud, forecastDays);
+
+  let status;
+  if(completion <= DATA_DATE) status = 'Drilled';
+  else if(spud <= DATA_DATE) status = 'Drilling';
+  else status = 'Planned';
+
+  const pad = { id: padId, lat: p.lat, lng: p.lng, wellCount: 1, contractor, manifold, target, progress: 0,
+    counts: { Drilled: 0, Drilling: 0, Planned: 0 } };
+  PADS.push(pad);
+
+  const well = {
+    id: padId+'-W', pad: padId, status, contractor, rig: null,
+    formation: target, depth, budget, lat: p.lat, lng: p.lng,
+    plannedDays, forecastDays, actualDays: null, delayDays: 0, delayPct: 0,
+    spud, completion: status==='Drilled'?completion:null, planCompletion: status!=='Drilled'?completion:null,
+    actual: 0, progress: 0, currentDepth: 0,
+    initialRate: 0, daysOnProd: 0, cumulative: 0, revenueToDate: 0, campaign: campIdx
+  };
+
+  if(status === 'Drilled'){
+    well.actualDays = forecastDays;
+    well.delayDays = forecastDays - plannedDays;
+    well.delayPct = plannedDays > 0 ? well.delayDays / plannedDays : 0;
+    well.progress = 100;
+    well.currentDepth = depth;
+    well.actual = +(budget * rr(0.93, 1.10) * (1 + well.delayPct*0.6)).toFixed(1);
+    well.initialRate = Math.round(rr(EXPECTED_RATE[target]*0.75, EXPECTED_RATE[target]*1.25));
+    well.daysOnProd = Math.max(1, daysBetween(completion, DATA_DATE));
+    well.cumulative = Math.round(well.initialRate * well.daysOnProd * 0.94);
+    well.revenueToDate = +(well.cumulative * 65 / 1e6).toFixed(2);
+  } else if(status === 'Drilling'){
+    const elapsed = daysBetween(spud, DATA_DATE);
+    well.delayDays = forecastDays - plannedDays;
+    well.delayPct = plannedDays > 0 ? well.delayDays / plannedDays : 0;
+    well.progress = Math.min(94, Math.max(8, Math.round(elapsed / forecastDays * 100)));
+    well.currentDepth = Math.round(depth * well.progress / 100);
+    well.actual = +(budget * (well.progress/100) * rr(0.94,1.12)).toFixed(1);
+  } else {
+    well.delayDays = forecastDays - plannedDays;
+    well.delayPct = plannedDays > 0 ? well.delayDays / plannedDays : 0;
+    well.progress = 0;
+    well.currentDepth = 0;
+    well.actual = 0;
+  }
+
+  pad.counts[status] = 1;
+  pad.progress = well.progress;
+  WELLS.push(well);
+});
+
+function assignRigs(){
+  WELLS.forEach(w => { w.rig = null; });
+  WELLS.filter(w=>w.contractor==='NIDC').sort((a,b)=>a.spud-b.spud).forEach((w,i)=>{ w.rig = NIDC_RIGS[i % NIDC_RIGS.length]; });
+  WELLS.filter(w=>w.contractor==='PEDEX').sort((a,b)=>a.spud-b.spud).forEach((w,i)=>{ w.rig = PEDEX_RIGS[i % PEDEX_RIGS.length]; });
+}
+assignRigs();
+
+/* ============================================================
+   3. CONTRACTOR DATA / RISKS / MISC STATIC
+   ============================================================ */
+const CONTRACTOR_DATA = [
+  {id:'D-01', name:'NIDC — National Iranian Drilling Co.', short:'NIDC', type:'Drilling Contractor', cls:'cc-drill',
+   scope:'D&C services — northern pads', value:750, invoiced:410, paid:380, retention:21, progress:62, status:'Active',
+   rigs:'Fath‑59, Fath‑63, Fath‑77, Shams‑101, Morvarid‑2'},
+  {id:'D-02', name:'PEDEX — Petropars Drilling', short:'PEDEX', type:'Drilling Contractor', cls:'cc-drill',
+   scope:'D&C services — southern pads', value:650, invoiced:260, paid:240, retention:13, progress:38, status:'Active',
+   rigs:'Shams‑104, Iran‑e‑Hormoz, Tabnak‑3, Alborz‑2'},
+  {id:'E-01', name:'IOEC — Iranian Offshore Engineering & Construction', short:'IOEC', type:'Surface / EPC Contractor', cls:'cc-closed',
+   scope:'Well pad civil works', value:100, invoiced:100, paid:96, retention:4, progress:100, status:'Closed', rigs:'—'},
+  {id:'E-02', name:'Petropars Engineering & Construction', short:'Petropars', type:'Surface / EPC Contractor', cls:'',
+   scope:'CPF EPC (320 kbbl/d)', value:950, invoiced:205, paid:176, retention:10, progress:22, status:'Active', rigs:'—'},
+  {id:'E-03', name:'Sadra Sanat (Sadra)', short:'Sadra', type:'Surface / EPC Contractor', cls:'',
+   scope:'Flowlines, trunklines, manifolds', value:250, invoiced:64, paid:58, retention:3, progress:27, status:'Active', rigs:'—'}
+];
+
+const RISKS = [
+  {id:'R-01', risk:'Drilling cost overrun — hard formations', cat:'Cost', p:4, i:4, owner:'Drilling Manager', resp:'Management reserve', status:'Active'},
+  {id:'R-02', risk:'Reservoir quality below P50 estimate', cat:'Technical', p:3, i:5, owner:'Reservoir Engineering', resp:'Update simulation', status:'Monitoring'},
+  {id:'R-03', risk:'Rig availability / sanctions', cat:'Schedule', p:3, i:5, owner:'Procurement Lead', resp:'Multi-source strategy', status:'Active'},
+  {id:'R-04', risk:'CPF construction delay', cat:'Schedule', p:3, i:4, owner:'Project Director', resp:'Schedule compression', status:'Active'},
+  {id:'R-05', risk:'Oil price drop below $50/bbl', cat:'Financial', p:3, i:5, owner:'CFO', resp:'Hedging program', status:'Monitoring'},
+  {id:'R-06', risk:'Sanctions escalation / banking', cat:'External', p:4, i:5, owner:'Executive Director', resp:'Compliance', status:'Active'},
+  {id:'R-07', risk:'Major HSE incident (LTI+)', cat:'HSE', p:2, i:5, owner:'HSE Manager', resp:'Safety programs', status:'Active'},
+  {id:'R-08', risk:'FX / inflation on imports', cat:'Financial', p:5, i:3, owner:'CFO', resp:'Indexation clauses', status:'Active'},
+  {id:'R-09', risk:'Contractor performance shortfall', cat:'Procurement', p:3, i:3, owner:'Contracts Manager', resp:'KPIs & penalties', status:'Active'},
+  {id:'R-10', risk:'Pipeline integrity / leak', cat:'Technical', p:2, i:4, owner:'Operations Manager', resp:'Inspection program', status:'Monitoring'}
+];
+RISKS.forEach(r => { r.score = r.p * r.i; });
+
+const HSE_MONTHS = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun'];
+const HSE_LTIF = [0.18,0.16,0.15,0.14,0.15,0.13,0.14,0.12,0.13,0.14,0.15,0.14];
+const NCRS = [
+  {id:'NCR-041', date:'2026-06-24', pkg:'2.0 Drilling', desc:'Casing centralizer spacing out of spec', disp:'Rework & re-inspect', owner:'NIDC', status:'Open'},
+  {id:'NCR-040', date:'2026-06-20', pkg:'6.0 CPF', desc:'Weld defect in process piping', disp:'Repair & retest', owner:'Petropars', status:'Open'},
+  {id:'NCR-039', date:'2026-06-15', pkg:'4.0 Pipelines', desc:'Coating holiday on trunkline', disp:'Field repair', owner:'Sadra', status:'Open'},
+  {id:'NCR-038', date:'2026-06-08', pkg:'6.0 CPF', desc:'Concrete strength below design', disp:'Core test & review', owner:'Petropars', status:'Open'}
+];
+const STAKEHOLDERS = [
+  {name:'NIOC — National Iranian Oil Company', type:'Client', inf:'High', int:'High', strategy:'Manage closely', engagement:'Weekly progress reports', status:'Engaged'},
+  {name:'Ministry of Petroleum', type:'Regulator', inf:'High', int:'Medium', strategy:'Keep satisfied', engagement:'Monthly submission', status:'Engaged'},
+  {name:'Local communities', type:'Community', inf:'Medium', int:'High', strategy:'Engage', engagement:'Monthly meetings', status:'Monitoring'},
+  {name:'Financiers / Banks', type:'Financier', inf:'High', int:'High', strategy:'Manage closely', engagement:'Quarterly reporting', status:'Engaged'},
+  {name:'Contractors', type:'Supplier', inf:'Medium', int:'High', strategy:'Manage', engagement:'Daily reports', status:'Engaged'}
+];
+const COMMS = [
+  {aud:'NIOC / Client', del:'Weekly Progress Report', freq:'Weekly', fmt:'PDF + dashboard', own:'Project Director'},
+  {aud:'Ministry of Petroleum', del:'Regulatory report', freq:'Monthly', fmt:'PDF', own:'HSE Manager'},
+  {aud:'Financiers', del:'Covenant report', freq:'Quarterly', fmt:'XLS + PDF', own:'CFO'}
+];
+
+const PHASES = [
+  {name:'Early Works & FEED', start:0, end:8, cls:'done'},
+  {name:'Drilling Campaign 1 (2023-2026)', start:2, end:18, cls:'active'},
+  {name:'Pad Construction', start:2, end:30, cls:'active'},
+  {name:'CPF EPC', start:5, end:28, cls:'active'},
+  {name:'Pipelines & Manifolds', start:10, end:35, cls:'active'},
+  {name:'Drilling Campaign 2 (2027-2030)', start:18, end:38, cls:'plan2'},
+  {name:'Commissioning & First Oil', start:20, end:25, cls:'plan2'},
+  {name:'Ramp-up to Plateau', start:20, end:40, cls:'plan'},
+  {name:'Plateau Production', start:40, end:75, cls:'plan'},
+  {name:'Drilling Campaign 3 (2031-2034)', start:38, end:58, cls:'plan'},
+  {name:'Drilling Campaign 4 (2036-2041)', start:65, end:90, cls:'plan'},
+  {name:'Decline & Closeout', start:80, end:100, cls:'plan'}
+];
+
+const PHASE_ACTIVITIES = {
+  'Early Works & FEED': [
+    {id:'A1.1', name:'Site survey & geotechnical', start:'2023-01-15', end:'2023-02-28', dur:44, progress:100},
+    {id:'A1.2', name:'FEED study', start:'2023-01-15', end:'2023-04-30', dur:105, progress:100},
+    {id:'A1.3', name:'MDP preparation & approval', start:'2023-03-01', end:'2023-04-15', dur:45, progress:100}
+  ],
+  'Drilling Campaign 1 (2023-2026)': [
+    {id:'A2.1', name:'Rig mobilization', start:'2023-06-15', end:'2023-08-30', dur:76, progress:100},
+    {id:'A2.2', name:'Wells 1-16 (drilled)', start:'2023-07-15', end:'2024-10-30', dur:473, progress:100},
+    {id:'A2.3', name:'Wells 17-28 (drilled)', start:'2024-11-15', end:'2025-10-30', dur:349, progress:100},
+    {id:'A2.4', name:'Wells 29-32 (drilled)', start:'2025-11-15', end:'2026-10-30', dur:349, progress:100},
+    {id:'A2.5', name:'Wells 33-36 (drilling)', start:'2026-09-01', end:'2027-03-30', dur:210, progress:45}
+  ],
+  'Pad Construction': [
+    {id:'A3.1', name:'Pads P-001 to P-036 civil', start:'2023-06-01', end:'2026-11-30', dur:1279, progress:100},
+    {id:'A3.2', name:'Pads P-037 to P-076 civil', start:'2027-01-01', end:'2030-06-30', dur:1276, progress:5}
+  ],
+  'CPF EPC': [
+    {id:'A4.1', name:'Detailed engineering', start:'2023-10-01', end:'2025-06-30', dur:638, progress:100},
+    {id:'A4.2', name:'Long-lead procurement', start:'2023-12-01', end:'2026-03-31', dur:851, progress:82},
+    {id:'A4.3', name:'Civil & structural', start:'2024-06-01', end:'2027-06-30', dur:1125, progress:42},
+    {id:'A4.4', name:'Mechanical completion', start:'2026-01-01', end:'2028-09-30', dur:1003, progress:15}
+  ],
+  'Pipelines & Manifolds': [
+    {id:'A5.1', name:'Flowline EPC', start:'2024-06-01', end:'2042-12-31', dur:6789, progress:18},
+    {id:'A5.2', name:'Manifold M-1', start:'2024-06-01', end:'2025-12-31', dur:579, progress:100},
+    {id:'A5.3', name:'Manifold M-2', start:'2025-06-01', end:'2027-06-30', dur:760, progress:48},
+    {id:'A5.4', name:'Manifold M-3', start:'2026-01-01', end:'2028-09-30', dur:1003, progress:15}
+  ],
+  'Drilling Campaign 2 (2027-2030)': [{id:'A6.1', name:'Wells 37-76 D&C (40 wells)', start:'2027-01-01', end:'2030-06-30', dur:1276, progress:0}],
+  'Commissioning & First Oil': [
+    {id:'A7.1', name:'EPF commissioning', start:'2025-01-01', end:'2025-06-01', dur:151, progress:100},
+    {id:'A7.2', name:'First oil', start:'2025-06-01', end:'2025-06-01', dur:0, progress:100}
+  ],
+  'Ramp-up to Plateau': [
+    {id:'A8.1', name:'Production ramp-up', start:'2025-06-01', end:'2030-06-30', dur:1856, progress:50},
+    {id:'A8.2', name:'Plateau 320 kbbl/d', start:'2030-06-30', end:'2030-06-30', dur:0, progress:0}
+  ],
+  'Plateau Production': [{id:'A9.1', name:'Plateau operations', start:'2030-06-30', end:'2035-06-30', dur:1826, progress:0}],
+  'Drilling Campaign 3 (2031-2034)': [{id:'A10.1', name:'Wells 77-106 (30 wells)', start:'2031-01-01', end:'2034-12-31', dur:1460, progress:0}],
+  'Drilling Campaign 4 (2036-2041)': [{id:'A11.1', name:'Wells 107-130 (24 wells)', start:'2036-01-01', end:'2041-06-30', dur:2007, progress:0}],
+  'Decline & Closeout': [{id:'A12.1', name:'Decline management & handover', start:'2035-06-30', end:'2042-12-31', dur:2741, progress:0}]
+};
+
+const MILESTONES = [
+  {t:'IPC Contract Award', d:'Client · NIOC', dt:'2022-11-15', s:'done'},
+  {t:'FEED Completion & MDP Approval', d:'Engineering', dt:'2023-04-30', s:'done'},
+  {t:'First Rig Mobilization', d:'Drilling', dt:'2023-07-10', s:'done'},
+  {t:'EPF First Oil', d:'Operations', dt:'2025-06-01', s:'done'},
+  {t:'Data Date — 1 Dec 2026', d:'Progress measurement', dt:'2026-12-01', s:'active'},
+  {t:'CPF Mechanical Completion', d:'Facilities', dt:'2028-09-30', s:'plan'},
+  {t:'Water Injection Start-up', d:'Facilities', dt:'2029-12-15', s:'plan'},
+  {t:'Plateau 320,000 bbl/d', d:'Operations', dt:'2030-06-30', s:'plan'},
+  {t:'Final Development Well', d:'Drilling', dt:'2041-06-30', s:'plan'},
+  {t:'Project Close-out', d:'PMO', dt:'2042-12-31', s:'plan'}
+];
+
+/* ============================================================
+   4. DERIVED STATE (recomputed on every refresh)
+   ============================================================ */
+const WBS = [
+  {code:'1.0', name:'Project Management & Engineering', bac:120, pv:50, ev:47, ac:49},
+  {code:'2.0', name:'Drilling & Completion', bac:1500, pv:650, ev:615, ac:640},
+  {code:'3.0', name:'Well Pads & Civil Works', bac:110, pv:58, ev:56, ac:54},
+  {code:'4.0', name:'Flowlines & Trunklines', bac:250, pv:63, ev:59, ac:61},
+  {code:'5.0', name:'Manifolds & Gathering System', bac:160, pv:45, ev:43, ac:42},
+  {code:'6.0', name:'Central Processing Facility (CPF)', bac:950, pv:223, ev:193, ac:205},
+  {code:'7.0', name:'Pre-commissioning & Commissioning', bac:60, pv:5, ev:4, ac:4},
+  {code:'8.0', name:'Contingency', bac:50, pv:0, ev:0, ac:0}
+];
+
+const YEARS = Array.from({length:20},(_,i)=>2023+i);
+const SPLIT_IDX = 3;
+const PV_PCT = [3.5,11.0,21.0,33.9,48.0,60.0,70.0,77.5,83.0,87.0,90.0,92.5,94.5,96.0,97.2,98.2,99.0,99.6,99.9,100.0];
+const EV_PCT = [3.2,10.4,19.6,31.5,45.0,56.5,66.0,73.5,79.0,83.0,86.0,88.5,90.5,92.0,93.2,94.2,96.0,97.6,99.0,100.0];
+const AC_PCT = [3.6,10.9,20.4,32.7,46.5,58.5,68.5,76.0,81.5,85.5,88.5,91.0,93.0,94.5,95.7,96.7,98.6,100.9,102.5,103.8];
+const CUM_WELLS = [0,0,4,16,26,42,55,68,80,92,102,110,117,122,126,128,129,130,130,130];
+const FM_PROD_PLANNED = [0,0,30000,55000,90000,130000,180000,220000,270000,300000,320000,320000,320000,310000,290000,260000,230000,195000,160000,130000];
+const ACTUAL_FACTOR = [0,0,0.85,0.85,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+const FM_PROD_ACTUAL = FM_PROD_PLANNED.map((v, i) => Math.round(v * ACTUAL_FACTOR[i]));
+const FM_CAPEX = [80,140,220,260,280,300,300,280,250,220,190,160,130,110,90,70,50,35,20,15];
+const FM_REVENUE = FM_PROD_PLANNED.map(p => +(p*365*65/1e6).toFixed(1));
+const FM_OPEX = FM_PROD_PLANNED.map(p => +(p*365*11/1e6).toFixed(1));
+const FM_ROYALTY = FM_REVENUE.map(r => +(r*0.20).toFixed(1));
+const FM_NET = YEARS.map((_,i) => +(FM_REVENUE[i]-FM_ROYALTY[i]-FM_OPEX[i]-FM_CAPEX[i]).toFixed(1));
+let cum = 0;
+const FM_CUM = FM_NET.map(v => { cum += v; return +cum.toFixed(1); });
+const TOTAL_CAPEX = FM_CAPEX.reduce((a,b)=>a+b,0);
+const TOTAL_REVENUE = FM_REVENUE.reduce((a,b)=>a+b,0);
+const TOTAL_OPEX = FM_OPEX.reduce((a,b)=>a+b,0);
+const TOTAL_NET = FM_NET.reduce((a,b)=>a+b,0);
+const TOTAL_OIL = FM_PROD_PLANNED.reduce((a,b)=>a+b,0)*365/1e6;
+const NPV = FM_NET.reduce((s,cf,i)=>s + cf/Math.pow(1.12,i+1), 0);
+function irrCalc(cfs){ let lo=-0.95,hi=10; for(let k=0;k<200;k++){ const mid=(lo+hi)/2; const npv=cfs.reduce((s,cf,i)=>s+cf/Math.pow(1+mid,i+1),0); if(npv>0)lo=mid;else hi=mid; } return (lo+hi)/2; }
+const IRR = irrCalc(FM_NET);
+let payback = null;
+for(let i=1;i<FM_CUM.length;i++){ if(FM_CUM[i]>=0 && FM_CUM[i-1]<0){ payback = YEARS[i-1] + (-FM_CUM[i-1]/(FM_CUM[i]-FM_CUM[i-1])); break; } }
+let pcPlanned = 0, pcActual = 0;
+const CUM_PROD_PLANNED = FM_PROD_PLANNED.map(v => { pcPlanned += v*365/1e6; return +pcPlanned.toFixed(1); });
+const CUM_PROD_ACTUAL = FM_PROD_ACTUAL.map(v => { pcActual += v*365/1e6; return +pcActual.toFixed(1); });
+
+// Mutable derived state
+let CONTRACTOR_STATS = {}, CONTRACTOR_EVM = {}, TOT = {}, CPI = 1, SPI = 1, EAC = 0, VAC = 0, CV = 0, SV = 0, ETC = 0, TCPI = 1;
+let TOT_DELAY_COST = 0, TOT_DEFERRED_REV = 0, TOT_DELAY_DAYS = 0, TOT_IMPACT = 0;
+let numDrilled = 0, numDrilling = 0, numPlanned = 0, activeRigs = 0;
+let RIG_STATS = {}, rigGroups = {};
+
+function recomputeDerived(){
+  // Well counts
+  numDrilled = WELLS.filter(w=>w.status==='Drilled').length;
+  numDrilling = WELLS.filter(w=>w.status==='Drilling').length;
+  numPlanned = WELLS.filter(w=>w.status==='Planned').length;
+  activeRigs = new Set(WELLS.filter(w=>w.status==='Drilling').map(w=>w.rig)).size;
+
+  // Pad counts
+  PADS.forEach(pad=>{
+    const w = WELLS.find(x=>x.pad===pad.id);
+    pad.counts = { Drilled: w.status==='Drilled'?1:0, Drilling: w.status==='Drilling'?1:0, Planned: w.status==='Planned'?1:0 };
+    pad.progress = w.progress;
+  });
+
+  // Contractor stats
+  CONTRACTOR_STATS = {};
+  ['NIDC','PEDEX'].forEach(c=>{
+    CONTRACTOR_STATS[c] = {wells:0, drilled:0, drilling:0, planned:0, plannedDays:0, actualDays:0, delayDays:0,
+      onTime:0, delayed:0, delayCost:0, deferredBbl:0, deferredRev:0, totalBudget:0, totalActual:0, costOverrun:0};
+  });
+  WELLS.forEach(w=>{
+    const s = CONTRACTOR_STATS[w.contractor];
+    if(!s) return;
+    s.wells++;
+    s.plannedDays += w.plannedDays;
+    s.totalBudget += w.budget;
+    if(w.status === 'Drilled'){
+      s.drilled++;
+      s.actualDays += w.actualDays;
+      const d = w.actualDays - w.plannedDays;
+      s.delayDays += Math.max(0, d);
+      if(d <= 0) s.onTime++; else s.delayed++;
+      s.delayCost += Math.max(0, d) * (CONTRACTOR_DELAY[w.contractor]?.dayRate || 0.09);
+      s.totalActual += w.actual;
+      s.costOverrun += (w.actual - w.budget);
+      if(w.initialRate){ const deferBbl = Math.max(0, d) * w.initialRate; s.deferredBbl += deferBbl; s.deferredRev += deferBbl * 65 / 1e6; }
+    } else if(w.status === 'Drilling'){
+      s.drilling++;
+      s.actualDays += w.forecastDays;
+      const d = w.forecastDays - w.plannedDays;
+      s.delayDays += Math.max(0, d);
+      s.delayCost += Math.max(0, d) * (CONTRACTOR_DELAY[w.contractor]?.dayRate || 0.09);
+      s.deferredBbl += Math.max(0, d) * EXPECTED_RATE[w.formation];
+      s.deferredRev += Math.max(0, d) * EXPECTED_RATE[w.formation] * 65 / 1e6;
+    } else {
+      s.planned++;
+    }
+  });
+  TOT_DELAY_COST = Object.values(CONTRACTOR_STATS).reduce((a,s)=>a+s.delayCost,0);
+  TOT_DEFERRED_REV = Object.values(CONTRACTOR_STATS).reduce((a,s)=>a+s.deferredRev,0);
+  TOT_DELAY_DAYS = Object.values(CONTRACTOR_STATS).reduce((a,s)=>a+s.delayDays,0);
+  TOT_IMPACT = TOT_DELAY_COST + TOT_DEFERRED_REV;
+
+  // Contractor EVM
+  CONTRACTOR_EVM = {};
+  ['NIDC','PEDEX'].forEach(c=>{
+    const ws = WELLS.filter(w=>w.contractor===c);
+    const bac = ws.reduce((a,w)=>a+w.budget,0);
+    const ev = ws.reduce((a,w)=>a+w.budget*(w.progress/100),0);
+    const ac = ws.reduce((a,w)=>a+(w.actual||0),0);
+    const pv = ws.reduce((a,w)=>{
+      if(w.status === 'Drilled') return a + w.budget;
+      if(w.status === 'Drilling'){ const elapsed = daysBetween(w.spud, DATA_DATE); return a + w.budget * Math.min(1, elapsed / Math.max(1, w.plannedDays)); }
+      return a;
+    }, 0);
+    CONTRACTOR_EVM[c] = { name: c==='NIDC'?'NIDC — National Iranian Drilling Co.':'PEDEX — Petropars Drilling', type:'Drilling Contractor', bac, pv, ev, ac, cpi: ac>0?ev/ac:1, spi: pv>0?ev/pv:1 };
+    CONTRACTOR_EVM[c].eac = CONTRACTOR_EVM[c].bac / Math.max(0.01, CONTRACTOR_EVM[c].cpi);
+    CONTRACTOR_EVM[c].vac = CONTRACTOR_EVM[c].bac - CONTRACTOR_EVM[c].eac;
+  });
+
+  // Project EVM
+  TOT = WBS.reduce((a,w)=>({bac:a.bac+w.bac, pv:a.pv+w.pv, ev:a.ev+w.ev, ac:a.ac+w.ac}),{bac:0,pv:0,ev:0,ac:0});
+  CPI = TOT.ev/Math.max(0.01, TOT.ac); SPI = TOT.ev/Math.max(0.01, TOT.pv);
+  EAC = TOT.bac/CPI; VAC = TOT.bac - EAC; CV = TOT.ev - TOT.ac; SV = TOT.ev - TOT.pv;
+  ETC = EAC - TOT.ac; TCPI = (TOT.bac - TOT.ev) / Math.max(0.01, TOT.bac - TOT.ac);
+
+  // Rig groups
+  rigGroups = {};
+  WELLS.forEach(w=>{ if(!rigGroups[w.rig]) rigGroups[w.rig] = []; rigGroups[w.rig].push(w); });
+
+  // Rig stats
+  RIG_STATS = {};
+  Object.keys(rigGroups).forEach(rig=>{
+    const wells = rigGroups[rig].sort((a,b)=>a.spud-b.spud);
+    const drilled = wells.filter(w=>w.status==='Drilled');
+    const drilling = wells.filter(w=>w.status==='Drilling');
+    const planned = wells.filter(w=>w.status==='Planned');
+    const totalDays = wells.reduce((a,w)=>a + (w.status==='Drilled'?w.actualDays:w.forecastDays), 0);
+    const delayDays = wells.reduce((a,w)=>a + Math.max(0, w.delayDays), 0);
+    RIG_STATS[rig] = {rig, contractor: wells[0].contractor, wells: wells.length, drilled: drilled.length, drilling: drilling.length,
+      planned: planned.length, totalDays, avgDays: wells.length>0?totalDays/wells.length:0, delayDays,
+      firstSpud: wells[0].spud, lastActivity: wells[wells.length-1].completion || wells[wells.length-1].planCompletion,
+      currentWell: drilling.length > 0 ? drilling[0].id : '—'};
+  });
+
+  // Contractor aging / overrun
+  CONTRACTOR_DATA.forEach(c=>{
+    const outstanding = c.invoiced - c.paid;
+    c.aging0_30 = +(outstanding * 0.40).toFixed(1);
+    c.aging30_60 = +(outstanding * 0.28).toFixed(1);
+    c.aging60_90 = +(outstanding * 0.18).toFixed(1);
+    c.aging90 = +(outstanding * 0.14).toFixed(1);
+    const evm = CONTRACTOR_EVM[c.short];
+    c.costOverrun = evm ? +(evm.ac - evm.bac * (evm.ev > 0 ? evm.ev/evm.bac : 0)).toFixed(1) : 0;
+  });
+}
+
+/* ============================================================
+   5. TOAST
+   ============================================================ */
+function showToast(msg, isError){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = isError ? 'error show' : 'show';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>{ t.className = ''; }, 3000);
+}
+
+/* ============================================================
+   6. MAP (created once, markers rebuilt on refresh)
+   ============================================================ */
+const map = L.map('map',{zoomControl:true,preferCanvas:true,scrollWheelZoom:true}).setView([31.29,48.25], 10);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom:19, attribution:'Imagery © Esri, Maxar, Earthstar Geographics'}).addTo(map);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+  {maxZoom:19, opacity:.9}).addTo(map);
+
+const COLOR = { Drilled:'#2ec4a6', Drilling:'#f4a94a', Planned:'#8fa3c0' };
+const gPads = L.layerGroup().addTo(map);
+const gWells = L.layerGroup().addTo(map);
+const gRigLines = L.layerGroup();
+const gPipe = L.layerGroup().addTo(map);
+const gMan = L.layerGroup().addTo(map);
+const gCpf = L.layerGroup().addTo(map);
+const gLabel = L.layerGroup().addTo(map);
+let mapFilters = {contr:'', form:'', rig:'', status:''};
+
+// Pipelines (static)
+PADS.forEach(pad=>{
+  const m = MANIFOLDS.find(x=>x.id===pad.manifold);
+  if(!m) return;
+  L.polyline([[pad.lat,pad.lng],[m.lat,m.lng]],{color:COLOR.Drilled,weight:1.3,opacity:.28,dashArray:'4,5'}).addTo(gPipe);
+});
+MANIFOLDS.forEach(m=>{ L.polyline([[m.lat,m.lng],[CPF.lat,CPF.lng]],{color:'#2ec4a6',weight:3.2,opacity:.72}).addTo(gPipe); });
+L.polyline([[CPF.lat,CPF.lng],[DELIVERY.lat,DELIVERY.lng]],{color:'#ef5b6b',weight:3.5,opacity:.9}).addTo(gPipe);
+
+const manSVG = `<svg viewBox="0 0 26 26" width="26" height="26"><polygon points="13,2 24,13 13,24 2,13" fill="rgba(155,110,243,0.35)" stroke="#b28cff" stroke-width="2.2"/><circle cx="13" cy="13" r="3" fill="#b28cff"/></svg>`;
+MANIFOLDS.forEach(m=>{ L.marker([m.lat,m.lng],{icon:L.divIcon({className:'',html:manSVG,iconSize:[26,26],iconAnchor:[13,13]})}).bindPopup(`<div class="pop-t">${m.name}</div><div class="pop-r"><span>Pads</span><b>${PADS.filter(p=>p.manifold===m.id).length}</b></div><div class="pop-r"><span>Capacity</span><b>${m.cap}</b></div>`).addTo(gMan); });
+
+const cpfSVG = `<svg viewBox="0 0 32 32" width="34" height="34"><rect x="4" y="12" width="24" height="16" fill="rgba(244,169,74,0.35)" stroke="#ffc274" stroke-width="2.4"/><polygon points="16,3 26,12 6,12" fill="rgba(244,169,74,0.35)" stroke="#ffc274" stroke-width="2.4"/><rect x="10" y="18" width="4" height="6" fill="#ffc274"/><rect x="18" y="18" width="4" height="6" fill="#ffc274"/></svg>`;
+L.marker([CPF.lat,CPF.lng],{icon:L.divIcon({className:'',html:cpfSVG,iconSize:[34,34],iconAnchor:[17,17]})}).bindPopup(`<div class="pop-t">CPF</div><div class="pop-r"><span>Capacity</span><b>${CPF.cap}</b></div>`).addTo(gCpf);
+L.marker([CPF.lat,CPF.lng],{icon:L.divIcon({className:'cpflabel',html:'CPF',direction:'top',offset:[0,-22]})}).addTo(gLabel);
+
+const delivSVG = `<svg viewBox="0 0 32 32" width="32" height="32"><circle cx="16" cy="16" r="13" fill="rgba(239,91,107,0.28)" stroke="#ef5b6b" stroke-width="2.4"/><circle cx="16" cy="16" r="7" fill="none" stroke="#ff8b96" stroke-width="2"/><circle cx="16" cy="16" r="3.5" fill="#ef5b6b"/></svg>`;
+L.marker([DELIVERY.lat,DELIVERY.lng],{icon:L.divIcon({className:'',html:delivSVG,iconSize:[32,32],iconAnchor:[16,16]})}).bindPopup(`<div class="pop-t">Oil Delivery</div><div class="pop-r"><span>Capacity</span><b>${DELIVERY.cap}</b></div>`).addTo(gCpf);
+L.marker([DELIVERY.lat,DELIVERY.lng],{icon:L.divIcon({className:'delivlabel',html:'OIL DELIVERY',direction:'top',offset:[0,-22]})}).addTo(gLabel);
+
+map.fitBounds(L.latLngBounds([...WELLS.map(w=>[w.lat,w.lng]), ...MANIFOLDS.map(m=>[m.lat,m.lng]), [CPF.lat,CPF.lng], [DELIVERY.lat,DELIVERY.lng]]),{padding:[30,30]});
+
+/* ============================================================
+   7. MAP MARKER BUILDERS
+   ============================================================ */
+function isUnderConstruction(well){
+  if(well.status !== 'Planned') return false;
+  const spudInDays = daysBetween(DATA_DATE, well.spud);
+  return spudInDays > 0 && spudInDays < 365;
+}
+
+function makePadIcon(pad, well){
+  // Built pad — solid green square
+  if(well.status === 'Drilled' || well.status === 'Drilling'){
+    return L.divIcon({
+      className: '',
+      html: `<div style="width:40px;height:40px;background:rgba(46,196,166,0.35);border:2.5px solid #2ec4a6;border-radius:6px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,0.5);">
+        <div style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:#0d1522;border-radius:50%;border:1.5px solid #2ec4a6;display:grid;place-items:center;font-size:9px;color:#4fe0c0;font-weight:900">✓</div>
+        <div style="position:absolute;bottom:1px;right:3px;font-size:7.5px;color:#eaf3ff;font-weight:800;letter-spacing:-.3px;text-shadow:0 1px 2px #000">${pad.id.slice(-3)}</div>
+      </div>`,
+      iconSize: [40,40], iconAnchor: [20,20]
+    });
+  }
+  // Under construction — pulsing amber dashed
+  if(isUnderConstruction(well)){
+    return L.divIcon({
+      className: '',
+      html: `<div style="width:40px;height:40px;background:rgba(244,169,74,0.30);border:2.5px dashed #f4a94a;border-radius:6px;position:relative;animation:padPulse 2s ease-in-out infinite;">
+        <div style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;background:#0d1522;border-radius:50%;border:1.5px solid #f4a94a;display:grid;place-items:center;font-size:8px;color:#ffc274;font-weight:900">🚧</div>
+        <div style="position:absolute;bottom:1px;right:3px;font-size:7.5px;color:#ffc274;font-weight:800;letter-spacing:-.3px;text-shadow:0 1px 2px #000">${pad.id.slice(-3)}</div>
+      </div>`,
+      iconSize: [40,40], iconAnchor: [20,20]
+    });
+  }
+  // Planned — dashed gray outline
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:40px;height:40px;background:rgba(143,163,192,0.06);border:1.5px dashed #6b82a3;border-radius:4px;position:relative;opacity:0.75;">
+      <div style="position:absolute;bottom:1px;right:3px;font-size:7.5px;color:#8fa3c0;font-weight:700;letter-spacing:-.3px;text-shadow:0 1px 2px #000">${pad.id.slice(-3)}</div>
+    </div>`,
+    iconSize: [40,40], iconAnchor: [20,20], interactive: false
+  });
+}
+
+function makeWellIcon(well){
+  if(well.status === 'Drilling'){
+    return L.divIcon({
+      className: '',
+      html: `<div style="position:relative;width:26px;height:26px;">
+        <div class="rig-pulse" style="position:absolute;top:50%;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:rgba(244,169,74,0.7);"></div>
+        <div style="position:absolute;inset:0;border-radius:50%;background:rgba(244,169,74,0.95);border:2px solid #0a1420;box-shadow:0 0 8px rgba(244,169,74,0.8);"></div>
+        <svg viewBox="0 0 26 26" width="26" height="26" style="position:absolute;inset:0;">
+          <polygon points="13,5 7,21 19,21" fill="none" stroke="#1a0d00" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="13" y1="9" x2="13" y2="20" stroke="#1a0d00" stroke-width="1.5"/>
+          <line x1="9" y1="15" x2="17" y2="15" stroke="#1a0d00" stroke-width="1.2"/>
+        </svg>
+      </div>`,
+      iconSize: [26,26], iconAnchor: [13,13]
+    });
+  }
+  if(well.status === 'Drilled'){
+    return L.divIcon({
+      className: '',
+      html: `<div style="position:relative;width:22px;height:22px;">
+        <div style="position:absolute;inset:0;border-radius:50%;background:rgba(46,196,166,0.95);border:2px solid #0a1420;box-shadow:0 0 6px rgba(46,196,166,0.6);"></div>
+        <svg viewBox="0 0 22 22" width="22" height="22" style="position:absolute;inset:0;">
+          <polygon points="11,4 5,18 17,18" fill="none" stroke="#0a1420" stroke-width="1.8" stroke-linejoin="round"/>
+          <line x1="11" y1="7" x2="11" y2="17" stroke="#0a1420" stroke-width="1.3"/>
+          <line x1="8" y1="13" x2="14" y2="13" stroke="#0a1420" stroke-width="1.1"/>
+        </svg>
+      </div>`,
+      iconSize: [22,22], iconAnchor: [11,11]
+    });
+  }
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:12px;height:12px;border-radius:50%;background:transparent;border:2px dashed #8fa3c0;"></div>`,
+    iconSize: [12,12], iconAnchor: [6,6]
+  });
+}
+
+function buildWellPopup(well, pad){
+  const spudInDays = daysBetween(DATA_DATE, well.spud);
+  return `
+    <div class="pop-t">${well.id} — ${well.status}</div>
+    <div class="pop-r"><span>Pad</span><b>${well.pad}</b></div>
+    <div class="pop-r"><span>Pad status</span><b style="color:${well.status==='Planned'?(isUnderConstruction(well)?'#ffc274':'#8fa3c0'):'#4fe0c0'}">${well.status==='Planned'?(isUnderConstruction(well)?'Under Construction':'Planned'):'Built'}</b></div>
+    <div class="pop-r"><span>Contractor</span><b>${well.contractor}</b></div>
+    <div class="pop-r"><span>Rig</span><b>${well.rig || '—'}</b></div>
+    <div class="pop-r"><span>Formation</span><b>${well.formation}</b></div>
+    <div class="pop-r"><span>TD</span><b>${nf(well.depth)} m</b></div>
+    ${well.status === 'Drilling' ? `<div class="pop-r"><span>Current depth</span><b style="color:#ffc274">${nf(well.currentDepth)} m (${well.progress}%)</b></div>` : ''}
+    <div class="pop-section"><div class="pop-t">Drilling</div>
+      <div class="pop-r"><span>Spud</span><b>${fmtD(well.spud)}</b></div>
+      <div class="pop-r"><span>Planned days</span><b>${well.plannedDays}</b></div>
+      <div class="pop-r"><span>Actual / Fcst</span><b>${well.status==='Drilled'?well.actualDays:well.forecastDays} d</b></div>
+      <div class="pop-r"><span>Delay</span><b style="color:${well.delayDays>0?'#ef5b6b':'#4fe0c0'}">${well.delayDays>0?'+':''}${well.delayDays} d</b></div>
+      <div class="pop-r"><span>Completion</span><b>${fmtD(well.completion||well.planCompletion)}</b></div>
+    </div>
+    ${well.status === 'Drilled' ? `<div class="pop-section"><div class="pop-t">Production</div>
+      <div class="pop-r"><span>Initial rate</span><b>${nf(well.initialRate)} bbl/d</b></div>
+      <div class="pop-r"><span>Cumulative</span><b>${nf(well.cumulative/1000,1)} kbbl</b></div>
+      <div class="pop-r"><span>Revenue</span><b>$${well.revenueToDate}M</b></div>
+    </div>` : ''}
+    <div style="margin-top:10px"><a class="pop-link" onclick="openWellSchematic('${well.id}')">🔍 View Well Schematic</a></div>
+  `;
+}
+
+function buildMapMarkers(){
+  gPads.clearLayers();
+  gWells.clearLayers();
+  gRigLines.clearLayers();
+  gLabel.clearLayers();
+
+  // Pads
+  PADS.forEach(pad=>{
+    const well = WELLS.find(w=>w.pad===pad.id);
+    if(!well) return;
+    const marker = L.marker([pad.lat, pad.lng], {icon: makePadIcon(pad, well), zIndexOffset: 100});
+    marker.well = well;
+    gPads.addLayer(marker);
+    // Pad label
+    L.marker([pad.lat, pad.lng], {icon: L.divIcon({className:'padlabel',html:pad.id,direction:'bottom',offset:[0,26]}), interactive:false, zIndexOffset: 50}).addTo(gLabel);
+  });
+
+  // Wells
+  WELLS.forEach(well=>{
+    const pad = PADS.find(p=>p.id===well.pad);
+    const marker = L.marker([well.lat, well.lng], {
+      icon: makeWellIcon(well),
+      zIndexOffset: well.status==='Drilling' ? 1000 : (well.status==='Drilled' ? 500 : 200)
+    });
+    marker.bindPopup(buildWellPopup(well, pad));
+    marker.well = well;
+    gWells.addLayer(marker);
+  });
+
+  // Rig trajectories
+  Object.keys(rigGroups).forEach((rig, i)=>{
+    const wells = rigGroups[rig].sort((a,b)=>a.spud-b.spud);
+    if(wells.length < 2) return;
+    const color = RIG_COLORS[i % RIG_COLORS.length];
+    const actualWells = wells.filter(w => w.spud <= DATA_DATE);
+    const futureWells = wells.filter(w => w.spud > DATA_DATE);
+    if(actualWells.length >= 2) L.polyline(actualWells.map(w=>[w.lat,w.lng]), {color, weight:2, opacity:.7}).addTo(gRigLines);
+    if(futureWells.length >= 1){
+      const bridge = actualWells.length > 0 ? [actualWells[actualWells.length-1], ...futureWells] : futureWells;
+      L.polyline(bridge.map(w=>[w.lat,w.lng]), {color, weight:1.8, opacity:.55, dashArray:'4,5'}).addTo(gRigLines);
+    }
+  });
+
+  applyMapFilters();
+  document.getElementById('mapStat').textContent = `${PADS.length} pads · ${WELLS.length} wells`;
+}
+
+function applyMapFilters(){
+  const {contr, form, rig, status} = mapFilters;
+  // Toggle pad & well markers
+  [gPads, gWells].forEach(group=>{
+    group.eachLayer(marker=>{
+      const w = marker.well;
+      if(!w) return;
+      const visible = (!contr || w.contractor===contr) && (!form || w.formation===form) && (!rig || w.rig===rig) && (!status || w.status===status);
+      marker.setOpacity(visible ? 1 : 0.12);
+    });
+  });
+}
+
+/* ============================================================
+   8. WELL SCHEMATIC
+   ============================================================ */
+function drawWellSchematic(well){
+  const depth = well.depth;
+  const currentDepth = well.status === 'Drilled' ? depth : (well.status === 'Drilling' ? well.currentDepth : 0);
+  const casing = [
+    { size:'30"', depth: 60, color:'#7f94b3' },
+    { size:'20"', depth: Math.min(800, depth*0.18), color:'#4a8cf4' },
+    { size:'13⅜"', depth: Math.min(2200, depth*0.50), color:'#9b6ef3' },
+    { size:'9⅝"', depth: Math.min(depth*0.90, depth - 300), color:'#2ec4a6' },
+    { size:'7"', depth: depth, color:'#f4a94a' }
+  ];
+  const visibleCasing = (well.status === 'Planned') ? [] : casing.filter(c => c.depth <= currentDepth || well.status === 'Drilled');
+  const W = 340, H = 560, cx = 170, topY = 50, bottomY = H - 40;
+  const scale = (bottomY - topY) / depth;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="auto" style="max-width:340px;display:block;margin:0 auto;">`;
+  // Ground
+  svg += `<rect x="20" y="${topY - 6}" width="${W-40}" height="6" fill="#3c5677"/>`;
+  svg += `<text x="24" y="${topY - 10}" fill="#7f94b3" font-size="9" font-weight="700">GROUND LEVEL</text>`;
+  // Borehole background
+  svg += `<rect x="${cx-22}" y="${topY}" width="44" height="${bottomY-topY}" fill="rgba(20,30,45,0.6)" stroke="#1e2c42" stroke-dasharray="2,2"/>`;
+
+  // Casing strings (nested, telescopic)
+  const widths = [34, 28, 22, 16, 10];
+  visibleCasing.forEach((c, i) => {
+    const w = widths[i] || 10;
+    const yEnd = topY + c.depth * scale;
+    svg += `<rect x="${cx - w/2}" y="${topY}" width="${w}" height="${yEnd - topY}" fill="none" stroke="${c.color}" stroke-width="2.2" opacity="0.9"/>`;
+    svg += `<line x1="${cx + w/2 + 3}" y1="${yEnd}" x2="${cx + w/2 + 3}" y2="${yEnd}" stroke="${c.color}" stroke-width="2"/>`;
+    svg += `<text x="${cx + w/2 + 6}" y="${yEnd + 3}" fill="${c.color}" font-size="8.5" font-weight="700">${c.size} · ${Math.round(c.depth)}m</text>`;
+  });
+
+  // Current depth line (drilling)
+  if(well.status === 'Drilling'){
+    const bitY = topY + currentDepth * scale;
+    // Open hole section
+    svg += `<rect x="${cx-11}" y="${Math.max(topY+50, bitY-40)}" width="22" height="40" fill="none" stroke="#ef5b6b" stroke-dasharray="2,2" stroke-width="1.5"/>`;
+    // Current depth marker
+    svg += `<line x1="${cx - 60}" y1="${bitY}" x2="${cx - 25}" y2="${bitY}" stroke="#ffc274" stroke-width="1.5"/>`;
+    svg += `<text x="${cx - 65}" y="${bitY + 3}" fill="#ffc274" font-size="9" font-weight="700" text-anchor="end">${nf(currentDepth)}m</text>`;
+    // Rotating drill bit
+    svg += `<g class="rotating-bit" transform-origin="${cx} ${bitY}">
+      <circle cx="${cx}" cy="${bitY}" r="7" fill="#f4a94a" opacity="0.9"/>
+      <line x1="${cx}" y1="${bitY-11}" x2="${cx}" y2="${bitY+7}" stroke="#ffc274" stroke-width="2"/>
+      <circle cx="${cx}" cy="${bitY}" r="3" fill="#0a1420"/>
+    </g>`;
+    // Label
+    svg += `<text x="${cx + 15}" y="${bitY - 12}" fill="#ffc274" font-size="9" font-weight="700">DRILLING ⚙</text>`;
+  }
+
+  // TD marker
+  if(well.status === 'Drilled'){
+    const tdY = topY + depth * scale;
+    svg += `<line x1="${cx - 40}" y1="${tdY}" x2="${cx + 40}" y2="${tdY}" stroke="#ef5b6b" stroke-width="2" stroke-dasharray="4,4"/>`;
+    svg += `<text x="${cx + 50}" y="${tdY + 4}" fill="#ef5b6b" font-size="9" font-weight="700">TD ${nf(depth)}m</text>`;
+  }
+
+  // Depth scale (right side)
+  for(let i=0; i<=5; i++){
+    const d = Math.round(depth * i / 5);
+    const y = topY + d * scale;
+    svg += `<line x1="${W - 42}" y1="${y}" x2="${W - 38}" y2="${y}" stroke="#5d7291" stroke-width="1"/>`;
+    svg += `<text x="${W - 36}" y="${y + 3}" fill="#5d7291" font-size="7.5">${d}m</text>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function openWellSchematic(wellId){
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w) return;
+  if(map && map.closePopup) try{ map.closePopup(); }catch(e){}
+  const svg = drawWellSchematic(w);
+  const info = `
+    <div class="schematic-info">
+      <h4>Well Data</h4>
+      <div class="row"><span>Well ID</span><b>${w.id}</b></div>
+      <div class="row"><span>Pad</span><b>${w.pad}</b></div>
+      <div class="row"><span>Status</span><b style="color:${COLOR[w.status]}">${w.status}</b></div>
+      <div class="row"><span>Contractor</span><b>${w.contractor}</b></div>
+      <div class="row"><span>Rig</span><b>${w.rig || '—'}</b></div>
+      <div class="row"><span>Target formation</span><b>${w.formation}</b></div>
+      <div class="row"><span>Planned depth (TD)</span><b>${nf(w.depth)} m</b></div>
+      ${w.status !== 'Planned' ? `<div class="row"><span>Current depth</span><b style="color:${w.status==='Drilled'?'#4fe0c0':'#ffc274'}">${nf(w.currentDepth || (w.status==='Drilled'?w.depth:0))} m</b></div>` : ''}
+      <div class="row"><span>Progress</span><b>${w.progress}%</b></div>
+      <h4 style="margin-top:14px">Schedule</h4>
+      <div class="row"><span>Spud</span><b>${fmtD(w.spud)}</b></div>
+      <div class="row"><span>Planned days</span><b>${w.plannedDays}</b></div>
+      <div class="row"><span>Actual / Forecast</span><b>${w.status==='Drilled'?w.actualDays:w.forecastDays} days</b></div>
+      <div class="row"><span>Delay</span><b style="color:${w.delayDays>0?'#ef5b6b':'#4fe0c0'}">${w.delayDays>0?'+':''}${w.delayDays} days</b></div>
+      <div class="row"><span>Completion</span><b>${fmtD(w.completion || w.planCompletion)}</b></div>
+      ${w.status === 'Drilled' ? `<h4 style="margin-top:14px">Production</h4>
+        <div class="row"><span>Initial rate</span><b>${nf(w.initialRate)} bbl/d</b></div>
+        <div class="row"><span>Days on production</span><b>${w.daysOnProd}</b></div>
+        <div class="row"><span>Cumulative</span><b>${nf(w.cumulative/1000,1)} kbbl</b></div>
+        <div class="row"><span>Revenue to date</span><b>$${w.revenueToDate}M</b></div>
+      ` : ''}
+      <h4 style="margin-top:14px">Cost</h4>
+      <div class="row"><span>AFE budget</span><b>$${w.budget}M</b></div>
+      <div class="row"><span>Actual cost</span><b>${w.actual>0?'$'+w.actual+'M':'—'}</b></div>
+      ${w.status === 'Drilling' ? `<div class="schematic-note">🛢️ <b>Drilling in progress</b> — currently at ${nf(w.currentDepth)}m of ${nf(w.depth)}m TD (${w.progress}%). Bit shown spinning at current depth.</div>` : ''}
+      ${w.status === 'Drilled' ? `<div class="schematic-note">✅ <b>Completed well</b> — telescopic casing design fully installed. Production rate: ${nf(w.initialRate)} bbl/d.</div>` : ''}
+      ${w.status === 'Planned' ? `<div class="schematic-note">📅 <b>Planned well</b> — not yet drilled. Spud scheduled for ${fmtD(w.spud)}.</div>` : ''}
+    </div>
+  `;
+  openModal(`Well Schematic — ${w.id}`, `<div class="schematic-wrap"><div class="schematic-svg">${svg}</div><div>${info}</div></div>`);
+}
+
+/* ============================================================
+   9. MODAL
+   ============================================================ */
+function openModal(title, content){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = content;
+  document.getElementById('modal').style.display = 'block';
+}
+function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+
+/* ============================================================
+   10. CHART HELPERS
+   ============================================================ */
+Chart.defaults.color = '#8ba0bd';
+Chart.defaults.borderColor = 'rgba(255,255,255,.055)';
+Chart.defaults.font.family = "Inter,system-ui,sans-serif";
+Chart.defaults.font.size = 11;
+const gridX = {grid:{color:'rgba(255,255,255,.05)'}, border:{display:false}};
+const gridY = {grid:{color:'rgba(255,255,255,.05)'}, border:{display:false}};
+const legendCfg = {position:'bottom', labels:{boxWidth:9, boxHeight:9, usePointStyle:true, pointStyle:'circle', padding:14, font:{size:11}}};
+const chartInstances = {};
+function mkChart(id, config){
+  if(chartInstances[id]){ try{ chartInstances[id].destroy(); }catch(e){} }
+  const el = document.getElementById(id);
+  if(!el) return;
+  chartInstances[id] = new Chart(el, config);
+}
+function rebuildAllCharts(){
+  buildOverviewCharts();
+  buildFinancialCharts();
+  buildCostCharts();
+  buildContractorCharts();
+  buildRigCharts();
+  buildHSECharts();
+  buildResourceCharts();
+}
+
+function buildOverviewCharts(){
+  mkChart('chStatus', {type:'doughnut', data:{labels:['Drilled','Drilling','Planned'], datasets:[{data:[numDrilled,numDrilling,numPlanned], backgroundColor:['#2ec4a6','#f4a94a','#3f5878'], borderColor:'#0d1522', borderWidth:3, hoverOffset:8}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:legendCfg, tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} wells`}}}}});
+
+  mkChart('chScurve', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'PV', data:PV_PCT.map(v=>+(v*TOT.bac/100).toFixed(0)), borderColor:'#4a8cf4', backgroundColor:'rgba(74,140,244,.07)', borderWidth:2, pointRadius:0, tension:.35, fill:true},
+    {label:'EV', data:EV_PCT.map(v=>+(v*TOT.bac/100).toFixed(0)), borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.10)', borderWidth:2.4, pointRadius:0, tension:.35, segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}},
+    {label:'AC', data:AC_PCT.map(v=>+(v*TOT.bac/100).toFixed(0)), borderColor:'#f4a94a', borderWidth:2, pointRadius:0, tension:.35, segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}
+  ]}, options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend:legendCfg, tooltip:{callbacks:{label:c=>` ${c.dataset.label}: $${nf(c.parsed.y)}M`}}}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>'$'+nf(v)}}}}});
+
+  const perfWbs = WBS.filter(w=>w.code!=='8.0');
+  mkChart('chPerf', {type:'bar', data:{labels:['PM & Eng.','Drilling','Pads & Civil','Flowlines','Manifolds','CPF','Pre-comm'],
+    datasets:[{label:'CPI', data:perfWbs.map(w=>+(w.ev/Math.max(0.01,w.ac)).toFixed(2)), backgroundColor:'rgba(46,196,166,.78)', borderRadius:4, barPercentage:.62},
+              {label:'SPI', data:perfWbs.map(w=>+(w.ev/Math.max(0.01,w.pv)).toFixed(2)), backgroundColor:'rgba(74,140,244,.78)', borderRadius:4, barPercentage:.62}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, beginAtZero:true, suggestedMax:1.15}, y:{...gridY}}}});
+
+  mkChart('chWells', {type:'line', data:{labels:YEARS, datasets:[{label:'Wells', data:CUM_WELLS, borderColor:'#9b6ef3', backgroundColor:'rgba(155,110,243,.16)', borderWidth:2.4, fill:true, tension:.3, pointRadius:0, segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, beginAtZero:true, suggestedMax:135}}}});
+
+  mkChart('chProdProfile', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'Planned Rate (bbl/d)', data:FM_PROD_PLANNED, borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.08)', borderWidth:2, pointRadius:0, tension:.35, yAxisID:'y'},
+    {label:'Actual + Fcst Rate (bbl/d)', data:FM_PROD_ACTUAL, borderColor:'#f4a94a', backgroundColor:'rgba(244,169,74,.08)', borderWidth:2.4, pointRadius:0, tension:.35, yAxisID:'y', segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}},
+    {label:'Planned Cumulative (M bbl)', data:CUM_PROD_PLANNED, borderColor:'#9b6ef3', borderWidth:2, pointRadius:0, tension:.35, yAxisID:'y2', borderDash:[3,3]},
+    {label:'Actual + Fcst Cumulative (M bbl)', data:CUM_PROD_ACTUAL, borderColor:'#ef5b6b', borderWidth:2.4, pointRadius:0, tension:.35, yAxisID:'y2', segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}
+  ]}, options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend:legendCfg},
+    scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}},
+      y:{...gridY, beginAtZero:true, title:{display:true, text:'Rate (bbl/d)', font:{size:10}, color:'#2ec4a6'}, ticks:{callback:v=>v>=1000?(v/1000)+'k':v}},
+      y2:{position:'right', grid:{display:false}, title:{display:true, text:'Cumulative (M bbl)', font:{size:10}, color:'#9b6ef3'}, ticks:{callback:v=>nf(v)+' M'}}}}});
+}
+
+function buildFinancialCharts(){
+  mkChart('chProdRate', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'Planned', data:FM_PROD_PLANNED, borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.10)', borderWidth:2, pointRadius:0, tension:.35, fill:true},
+    {label:'Actual + Fcst', data:FM_PROD_ACTUAL, borderColor:'#f4a94a', borderWidth:2.4, pointRadius:0, tension:.35, segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}
+  ]}, options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend:legendCfg}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>v>=1000?(v/1000)+'k':v}}}}});
+
+  mkChart('chCumProd', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'Planned', data:CUM_PROD_PLANNED, borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.10)', borderWidth:2.4, pointRadius:0, tension:.35, fill:true},
+    {label:'Actual + Fcst', data:CUM_PROD_ACTUAL, borderColor:'#f4a94a', backgroundColor:'rgba(244,169,74,.08)', borderWidth:2.4, pointRadius:0, tension:.35, fill:true, segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}
+  ]}, options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false}, plugins:{legend:legendCfg}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>nf(v)+' M'}}}}});
+
+  mkChart('chCash', {type:'bar', data:{labels:YEARS, datasets:[
+    {label:'Revenue', data:FM_REVENUE, backgroundColor:'rgba(46,196,166,.72)', stack:'cf', borderRadius:3},
+    {label:'Royalty', data:FM_ROYALTY.map(v=>-v), backgroundColor:'rgba(155,110,243,.65)', stack:'cf', borderRadius:3},
+    {label:'OPEX', data:FM_OPEX.map(v=>-v), backgroundColor:'rgba(244,169,74,.75)', stack:'cf', borderRadius:3},
+    {label:'CAPEX', data:FM_CAPEX.map(v=>-v), backgroundColor:'rgba(74,140,244,.72)', stack:'cf', borderRadius:3},
+    {label:'Net CF', data:FM_NET, type:'line', borderColor:'#eaf3ff', borderWidth:1.6, pointRadius:0, yAxisID:'y2', segment:{borderDash:ctx => ctx.p0DataIndex >= SPLIT_IDX ? [6,4] : undefined}}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, stacked:true, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, stacked:true, ticks:{callback:v=>'$'+nf(v)}}, y2:{position:'right', grid:{display:false}}}}});
+
+  const cumColors = FM_CUM.map(v=>v>=0?'rgba(46,196,166,.65)':'rgba(239,91,107,.55)');
+  mkChart('chCum', {type:'bar', data:{labels:YEARS, datasets:[{label:'Cumulative CF', data:FM_CUM, backgroundColor:cumColors, borderRadius:3}]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, ticks:{callback:v=>'$'+nf(v)}}}}});
+
+  const CAPEX_BREAKDOWN = [{lbl:'Drilling', v:1500},{lbl:'CPF', v:950},{lbl:'Pipelines', v:410},{lbl:'PM & Eng', v:120},{lbl:'Pads', v:110},{lbl:'Commissioning', v:60},{lbl:'Contingency', v:50}];
+  mkChart('chCapex', {type:'doughnut', data:{labels:CAPEX_BREAKDOWN.map(c=>c.lbl), datasets:[{data:CAPEX_BREAKDOWN.map(c=>c.v), backgroundColor:['#2ec4a6','#4a8cf4','#9b6ef3','#f4a94a','#7fb0ff','#ef5b6b','#6b82a3'], borderColor:'#0d1522', borderWidth:3, hoverOffset:6}]}, options:{responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{legend:{...legendCfg, position:'right', labels:{boxWidth:9, boxHeight:9, usePointStyle:true, pointStyle:'circle', padding:10, font:{size:10.5}}}}}});
+}
+
+function buildCostCharts(){
+  const nidcEV = YEARS.map((y,i)=> +(CONTRACTOR_EVM['NIDC']?.ev * (EV_PCT[i]/100) || 0).toFixed(1));
+  const pedexEV = YEARS.map((y,i)=> +(CONTRACTOR_EVM['PEDEX']?.ev * (EV_PCT[i]/100) || 0).toFixed(1));
+  mkChart('chContrEVM', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'NIDC EV', data:nidcEV, borderColor:'#4a8cf4', backgroundColor:'rgba(74,140,244,.12)', borderWidth:2.2, pointRadius:0, tension:.35, fill:true},
+    {label:'PEDEX EV', data:pedexEV, borderColor:'#f4a94a', backgroundColor:'rgba(244,169,74,.12)', borderWidth:2.2, pointRadius:0, tension:.35, fill:true}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>'$'+nf(v)}}}}});
+
+  mkChart('chWaterfall', {type:'bar', data:{labels:['BAC', 'Cost Var', 'Schedule Var', 'EAC'],
+    datasets:[{label:'Base', data:[0, TOT.bac+CV, TOT.bac+CV+Math.abs(SV), 0], backgroundColor:'transparent', stack:'w'},
+              {label:'Value', data:[TOT.bac, Math.abs(CV), SV, EAC], backgroundColor:['rgba(74,140,244,.78)','rgba(239,91,107,.78)','rgba(244,169,74,.78)','rgba(155,110,243,.78)'], borderRadius:4, stack:'w'}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX, stacked:true}, y:{...gridY, stacked:true, beginAtZero:true, ticks:{callback:v=>'$'+nf(v)}}}}});
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const monthlyAC = [16,18,15,19,17,14,20,16,18,17,21,18];
+  const monthlyEV = [15,17,16,18,18,15,18,17,19,17,20,19];
+  const monthlyPV = [17,19,18,20,19,16,19,19,20,18,21,20];
+  mkChart('chTrend', {type:'line', data:{labels:MONTHS, datasets:[
+    {label:'CPI', data:monthlyEV.map((v,i)=>+(v/Math.max(0.01,monthlyAC[i])).toFixed(2)), borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.10)', borderWidth:2.2, pointRadius:3, tension:.35, fill:true},
+    {label:'SPI', data:monthlyEV.map((v,i)=>+(v/Math.max(0.01,monthlyPV[i])).toFixed(2)), borderColor:'#4a8cf4', backgroundColor:'rgba(74,140,244,.08)', borderWidth:2.2, pointRadius:3, tension:.35, fill:true}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX}, y:{...gridY, beginAtZero:true, suggestedMin:0.8, suggestedMax:1.1}}}});
+
+  const optimism = YEARS.map((_,i)=> +(TOT.bac * (1 + 0.03 + i*0.001)).toFixed(1));
+  const likely = YEARS.map((_,i)=> +(TOT.bac * (1 + 0.05 + i*0.008)).toFixed(1));
+  const pessimism = YEARS.map((_,i)=> +(TOT.bac * (1 + 0.08 + i*0.018)).toFixed(1));
+  mkChart('chForecast', {type:'line', data:{labels:YEARS, datasets:[
+    {label:'Optimistic', data:optimism, borderColor:'#4fe0c0', borderWidth:1.8, pointRadius:0, tension:.35},
+    {label:'Most Likely', data:likely, borderColor:'#f4a94a', borderWidth:2.4, pointRadius:0, tension:.35},
+    {label:'Pessimistic', data:pessimism, borderColor:'#ef5b6b', borderWidth:1.8, pointRadius:0, tension:.35}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, ticks:{maxRotation:0, autoSkip:true, maxTicksLimit:11}}, y:{...gridY, min:TOT.bac*0.9, ticks:{callback:v=>'$'+nf(v)}}}}});
+
+  mkChart('chCostFlow', {type:'line', data:{labels:MONTHS, datasets:[
+    {label:'PV', data:monthlyPV, borderColor:'#4a8cf4', borderWidth:2, pointRadius:2, tension:.35, borderDash:[5,4]},
+    {label:'EV', data:monthlyEV, borderColor:'#2ec4a6', borderWidth:2.4, pointRadius:2, tension:.35},
+    {label:'AC', data:monthlyAC, borderColor:'#f4a94a', borderWidth:2.4, pointRadius:2, tension:.35, fill:true, backgroundColor:'rgba(244,169,74,.10)'}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>'$'+v+'M'}}}}});
+}
+
+function buildContractorCharts(){
+  if(!CONTRACTOR_STATS['NIDC'] || !CONTRACTOR_STATS['PEDEX']) return;
+  mkChart('chContrWells', {type:'bar', data:{labels:['NIDC','PEDEX'], datasets:[
+    {label:'On-Time', data:[CONTRACTOR_STATS['NIDC'].onTime, CONTRACTOR_STATS['PEDEX'].onTime], backgroundColor:'rgba(46,196,166,.78)', borderRadius:4, stack:'w'},
+    {label:'Delayed', data:[CONTRACTOR_STATS['NIDC'].delayed, CONTRACTOR_STATS['PEDEX'].delayed], backgroundColor:'rgba(239,91,107,.78)', borderRadius:4, stack:'w'}
+  ]}, options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX, stacked:true}, y:{...gridY, stacked:true, beginAtZero:true, ticks:{stepSize:5}}}}});
+
+  mkChart('chContrDelay', {type:'bar', data:{labels:['NIDC','PEDEX'], datasets:[{label:'Avg Delay',
+    data:[CONTRACTOR_STATS['NIDC'].delayDays/Math.max(1,CONTRACTOR_STATS['NIDC'].wells), CONTRACTOR_STATS['PEDEX'].delayDays/Math.max(1,CONTRACTOR_STATS['PEDEX'].wells)],
+    backgroundColor:['rgba(46,196,166,.78)','rgba(239,91,107,.78)'], borderRadius:6, barPercentage:.5}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>v+'d'}}}}});
+
+  mkChart('chCashFlowContr', {type:'bar', data:{labels:CONTRACTOR_DATA.map(c=>c.short),
+    datasets:[{label:'Invoiced', data:CONTRACTOR_DATA.map(c=>c.invoiced), backgroundColor:'rgba(74,140,244,.78)', borderRadius:4, barPercentage:.7},
+              {label:'Paid', data:CONTRACTOR_DATA.map(c=>c.paid), backgroundColor:'rgba(46,196,166,.78)', borderRadius:4, barPercentage:.7}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:legendCfg}, scales:{x:{...gridX}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>'$'+v+'M'}}}}});
+
+  mkChart('chAging', {type:'doughnut', data:{labels:['0-30d','30-60d','60-90d','90d+'],
+    datasets:[{data:[CONTRACTOR_DATA.reduce((a,c)=>a+c.aging0_30,0), CONTRACTOR_DATA.reduce((a,c)=>a+c.aging30_60,0), CONTRACTOR_DATA.reduce((a,c)=>a+c.aging60_90,0), CONTRACTOR_DATA.reduce((a,c)=>a+c.aging90,0)], backgroundColor:['#2ec4a6','#4a8cf4','#f4a94a','#ef5b6b'], borderColor:'#0d1522', borderWidth:3, hoverOffset:6}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{legend:{...legendCfg, position:'right'}}}});
+}
+
+function buildRigCharts(){
+  const rigNames = Object.keys(RIG_STATS).sort((a,b)=>RIG_STATS[a].contractor.localeCompare(RIG_STATS[b].contractor) || a.localeCompare(b));
+  mkChart('chRigWells', {type:'bar', data:{labels:rigNames, datasets:[{label:'Wells Drilled', data:rigNames.map(r=>RIG_STATS[r].drilled), backgroundColor:rigNames.map((r,i)=>RIG_COLORS[i%RIG_COLORS.length]), borderRadius:4, barPercentage:.7}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX, ticks:{font:{size:9.5}, maxRotation:45, minRotation:45}}, y:{...gridY, beginAtZero:true}}}});
+
+  mkChart('chRigDays', {type:'bar', data:{labels:rigNames, datasets:[{label:'Avg Days/Well', data:rigNames.map(r=>+RIG_STATS[r].avgDays.toFixed(1)), backgroundColor:rigNames.map((r,i)=>RIG_COLORS[i%RIG_COLORS.length]), borderRadius:4, barPercentage:.7}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX, ticks:{font:{size:9.5}, maxRotation:45, minRotation:45}}, y:{...gridY, beginAtZero:true, ticks:{callback:v=>v+'d'}}}}});
+}
+
+function buildHSECharts(){
+  mkChart('chHSE', {type:'line', data:{labels:HSE_MONTHS, datasets:[{label:'LTIF', data:HSE_LTIF, borderColor:'#2ec4a6', backgroundColor:'rgba(46,196,166,.15)', borderWidth:2.4, fill:true, tension:.35, pointRadius:3, pointBackgroundColor:'#2ec4a6'}]},
+    options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX}, y:{...gridY, beginAtZero:true, suggestedMax:0.25}}}});
+
+  mkChart('chNcr', {type:'doughnut', data:{labels:['Closed','Open','Welding RT pass','Concrete pass'], datasets:[{data:[35,NCRS.filter(n=>n.status==='Open').length,96.8,97.8], backgroundColor:['#2ec4a6','#ef5b6b','#4a8cf4','#9b6ef3'], borderColor:'#0d1522', borderWidth:3, hoverOffset:6}]},
+    options:{responsive:true, maintainAspectRatio:false, cutout:'58%', plugins:{legend:{...legendCfg, position:'right'}}}});
+}
+
+function buildResourceCharts(){
+  const MANPOWER = [{lbl:'Construction', v:1850},{lbl:'Drilling', v:1240},{lbl:'Engineering', v:380},{lbl:'Mgmt/Admin', v:540},{lbl:'HSE', v:145},{lbl:'Quality', v:95}];
+  mkChart('chManpower', {type:'bar', data:{labels:MANPOWER.map(m=>m.lbl), datasets:[{label:'Headcount', data:MANPOWER.map(m=>m.v), backgroundColor:['#2ec4a6','#4a8cf4','#9b6ef3','#f4a94a','#7fb0ff','#ef5b6b'], borderRadius:4, barPercentage:.68}]},
+    options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{...gridX, beginAtZero:true}, y:{...gridY}}}});
+}
+
+/* ============================================================
+   11. RENDER KPIs
+   ============================================================ */
+function renderOverviewKPIs(){
+  document.getElementById('kpis').innerHTML = [
+    {cls:'k-teal', lbl:'Wells Drilled', val:`${numDrilled}<small> / ${WELLS.length}</small>`, sub:`<b>${numDrilling}</b> drilling · <b>${numPlanned}</b> planned`, bar: numDrilled/WELLS.length*100},
+    {cls:'', lbl:'Progress (EV/BAC)', val:`${(TOT.ev/TOT.bac*100).toFixed(1)}<small> %</small>`, sub:`EV <b>$${nf(TOT.ev)}M</b> of BAC <b>$${nf(TOT.bac)}M</b>`, bar: TOT.ev/TOT.bac*100},
+    {cls:'k-amber', lbl:'CPI', val:`${CPI.toFixed(2)}`, sub:`EV/AC · AC <b>$${nf(TOT.ac)}M</b>`, bar: Math.min(100, CPI*100)},
+    {cls:'k-amber', lbl:'SPI', val:`${SPI.toFixed(2)}`, sub:`EV/PV · PV <b>$${nf(TOT.pv)}M</b>`, bar: Math.min(100, SPI*100)},
+    {cls:'k-red', lbl:'EAC', val:`$${nf(EAC)}<small> M</small>`, sub:`VAC <b style="color:#ef5b6b">−$${nf(Math.abs(VAC))}M</b>`, bar:100},
+    {cls:'k-purple', lbl:'Active Rigs', val:`${activeRigs}`, sub:`LTIF <b>0.14</b> · <b>12.4M</b> man-hours`, bar: activeRigs/9*100}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderFinancialKPIs(){
+  document.getElementById('finKpis').innerHTML = [
+    {cls:'k-teal', lbl:'Revenue', val:`$${nf(TOTAL_REVENUE)}<small> M</small>`, sub:`${nf(TOTAL_OIL,1)} B bbl @ $65`, bar:100},
+    {cls:'', lbl:'CAPEX', val:`$${nf(TOTAL_CAPEX)}<small> M</small>`, sub:'Drilling · CPF · Facilities', bar:100},
+    {cls:'k-amber', lbl:'OPEX', val:`$${nf(TOTAL_OPEX)}<small> M</small>`, sub:'$11/bbl lifting', bar:100},
+    {cls:'k-purple', lbl:'NPV @ 12%', val:`$${nf(NPV)}<small> M</small>`, sub:'Discounted', bar:100},
+    {cls:'k-teal', lbl:'IRR', val:`${(IRR*100).toFixed(1)}<small> %</small>`, sub:'Project IRR', bar:Math.min(100,IRR*100)},
+    {cls:'k-red', lbl:'Payback', val:`${payback?payback.toFixed(1):'—'}`, sub:'Year', bar:payback?100:0}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+
+  document.getElementById('finMeta').innerHTML = `
+    <div class="item"><span class="k">Total Production</span><span class="v">${nf(TOTAL_OIL,1)} <small>B bbl</small></span></div>
+    <div class="item"><span class="k">Peak Rate</span><span class="v">320,000 <small>bbl/d</small></span></div>
+    <div class="item"><span class="k">Data Date</span><span class="v">01 Dec 2026</span></div>
+    <div class="item"><span class="k">Gross Revenue</span><span class="v">$${nf(TOTAL_REVENUE)} <small>M</small></span></div>
+    <div class="item"><span class="k">NPV @ 12%</span><span class="v">$${nf(NPV)} <small>M</small></span></div>
+    <div class="item"><span class="k">IRR</span><span class="v">${(IRR*100).toFixed(1)} <small>%</small></span></div>
+    <div class="item"><span class="k">Payback</span><span class="v">${payback?payback.toFixed(1):'—'} <small>yr</small></span></div>
+  `;
+}
+
+function renderEVMKPIs(){
+  document.getElementById('evmKpis').innerHTML = [
+    {cls:'', lbl:'BAC', val:`$${nf(TOT.bac)}<small> M</small>`, sub:'Budget', bar:100},
+    {cls:'k-teal', lbl:'EV', val:`$${nf(TOT.ev)}<small> M</small>`, sub:`${(TOT.ev/TOT.bac*100).toFixed(1)}%`, bar:TOT.ev/TOT.bac*100},
+    {cls:'k-amber', lbl:'AC', val:`$${nf(TOT.ac)}<small> M</small>`, sub:'Actual cost', bar:100},
+    {cls:'k-amber', lbl:'PV', val:`$${nf(TOT.pv)}<small> M</small>`, sub:'Planned', bar:100},
+    {cls:'k-red', lbl:'EAC', val:`$${nf(EAC)}<small> M</small>`, sub:`Overrun $${nf(EAC-TOT.bac)}M`, bar:100},
+    {cls:'k-purple', lbl:'VAC', val:`${VAC>=0?'+':'−'}$${nf(Math.abs(VAC))}<small> M</small>`, sub:VAC>=0?'Under':'Over', bar:100},
+    {cls:'k-teal', lbl:'CPI', val:`${CPI.toFixed(2)}`, sub:'Cost', bar:Math.min(100,CPI*100)},
+    {cls:'k-teal', lbl:'SPI', val:`${SPI.toFixed(2)}`, sub:'Schedule', bar:Math.min(100,SPI*100)},
+    {cls:CV>=0?'k-teal':'k-red', lbl:'CV', val:`${CV>=0?'+':'−'}$${nf(Math.abs(CV))}<small> M</small>`, sub:CV>=0?'Under':'Over', bar:100},
+    {cls:SV>=0?'k-teal':'k-red', lbl:'SV', val:`${SV>=0?'+':'−'}$${nf(Math.abs(SV))}<small> M</small>`, sub:SV>=0?'Ahead':'Behind', bar:100},
+    {cls:'k-purple', lbl:'ETC', val:`$${nf(ETC)}<small> M</small>`, sub:'To complete', bar:100},
+    {cls:'k-amber', lbl:'TCPI', val:`${TCPI.toFixed(2)}`, sub:'Target', bar:Math.min(100,TCPI*100)}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderContractorKPIs(){
+  const nOn = CONTRACTOR_STATS['NIDC'].onTime / Math.max(1, CONTRACTOR_STATS['NIDC'].onTime + CONTRACTOR_STATS['NIDC'].delayed) * 100;
+  const pOn = CONTRACTOR_STATS['PEDEX'].onTime / Math.max(1, CONTRACTOR_STATS['PEDEX'].onTime + CONTRACTOR_STATS['PEDEX'].delayed) * 100;
+  document.getElementById('contrKpis').innerHTML = [
+    {cls:'k-red', lbl:'Total Delay Days', val:`${nf(TOT_DELAY_DAYS)}`, sub:'All contractors', bar:100},
+    {cls:'k-amber', lbl:'Delay Cost', val:`$${nf(TOT_DELAY_COST,1)}<small> M</small>`, sub:'Day-rate × delay', bar:100},
+    {cls:'k-red', lbl:'Deferred Revenue', val:`$${nf(TOT_DEFERRED_REV,1)}<small> M</small>`, sub:'Lost sales', bar:100},
+    {cls:'k-purple', lbl:'Total Impact', val:`$${nf(TOT_IMPACT,1)}<small> M</small>`, sub:'Delay + deferred', bar:100},
+    {cls:'k-teal', lbl:'NIDC On-Time', val:`${nOn.toFixed(1)}<small> %</small>`, sub:`${CONTRACTOR_STATS['NIDC'].drilled} drilled`, bar:nOn},
+    {cls:'k-red', lbl:'PEDEX On-Time', val:`${pOn.toFixed(1)}<small> %</small>`, sub:`${CONTRACTOR_STATS['PEDEX'].drilled} drilled`, bar:pOn}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderRigKPIs(){
+  document.getElementById('rigKpis').innerHTML = [
+    {cls:'', lbl:'Total Rigs', val:`${Object.keys(RIG_STATS).length}`, sub:'5 NIDC · 4 PEDEX', bar:100},
+    {cls:'k-amber', lbl:'Active Rigs', val:`${Object.values(RIG_STATS).filter(r=>r.drilling>0).length}`, sub:'Drilling now', bar:Object.values(RIG_STATS).filter(r=>r.drilling>0).length/Math.max(1,Object.keys(RIG_STATS).length)*100},
+    {cls:'k-teal', lbl:'Total Wells', val:`${Object.values(RIG_STATS).reduce((a,r)=>a+r.wells,0)}`, sub:'All rigs', bar:100},
+    {cls:'k-purple', lbl:'Avg Days/Well', val:`${(Object.values(RIG_STATS).reduce((a,r)=>a+r.totalDays,0)/Math.max(1,WELLS.length)).toFixed(0)}`, sub:'All rigs', bar:100},
+    {cls:'k-red', lbl:'Total Delay', val:`${nf(TOT_DELAY_DAYS)}`, sub:'All rigs', bar:100},
+    {cls:'k-amber', lbl:'Utilization', val:'78<small> %</small>', sub:'Rig days', bar:78}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderRiskKPIs(){
+  const rC = RISKS.filter(r=>r.score>=15).length, rH = RISKS.filter(r=>r.score>=10&&r.score<15).length;
+  const rM = RISKS.filter(r=>r.score>=5&&r.score<10).length, rL = RISKS.filter(r=>r.score<5).length;
+  document.getElementById('riskKpis').innerHTML = [
+    {cls:'k-red', lbl:'Critical', val:rC, sub:'Score 15-25', bar:rC/Math.max(1,RISKS.length)*100},
+    {cls:'k-amber', lbl:'High', val:rH, sub:'Score 10-14', bar:rH/Math.max(1,RISKS.length)*100},
+    {cls:'', lbl:'Medium', val:rM, sub:'Score 5-9', bar:rM/Math.max(1,RISKS.length)*100},
+    {cls:'k-teal', lbl:'Low', val:rL, sub:'Score 1-4', bar:rL/Math.max(1,RISKS.length)*100},
+    {cls:'k-purple', lbl:'Total', val:RISKS.length, sub:'In register', bar:100}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderProcKpis(){
+  const active = CONTRACTOR_DATA.filter(c=>c.status==='Active').length;
+  const tcv = CONTRACTOR_DATA.reduce((a,c)=>a+c.value,0);
+  const tinv = CONTRACTOR_DATA.reduce((a,c)=>a+c.invoiced,0);
+  const tpaid = CONTRACTOR_DATA.reduce((a,c)=>a+c.paid,0);
+  const tout = tinv - tpaid;
+  const tret = CONTRACTOR_DATA.reduce((a,c)=>a+c.retention,0);
+  document.getElementById('procKpis').innerHTML = [
+    {cls:'', lbl:'Active Contractors', val:`${active}<small> of ${CONTRACTOR_DATA.length}</small>`, sub:`${CONTRACTOR_DATA.length} total`, bar:active/Math.max(1,CONTRACTOR_DATA.length)*100},
+    {cls:'k-teal', lbl:'Total Contract Value', val:`$${nf(tcv)}<small> M</small>`, sub:'Sum', bar:100},
+    {cls:'k-amber', lbl:'Invoiced', val:`$${nf(tinv)}<small> M</small>`, sub:`${(tinv/tcv*100).toFixed(1)}% of value`, bar:tinv/tcv*100},
+    {cls:'k-purple', lbl:'Paid', val:`$${nf(tpaid)}<small> M</small>`, sub:`${(tpaid/tinv*100).toFixed(1)}% of inv.`, bar:tpaid/tinv*100},
+    {cls:'k-red', lbl:'Outstanding', val:`$${nf(tout)}<small> M</small>`, sub:`Retention $${nf(tret)}M`, bar:100}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderHSEKPIs(){
+  document.getElementById('hseKpis').innerHTML = [
+    {cls:'k-teal', lbl:'LTIF', val:'0.14', sub:'Per 1M hrs', bar:14},
+    {cls:'k-teal', lbl:'TRIR', val:'0.42', sub:'Recordable', bar:42},
+    {cls:'k-amber', lbl:'Man-Hours', val:'12.4<small> M</small>', sub:'LTI-free', bar:100},
+    {cls:'k-red', lbl:'LTIs', val:'2', sub:'0 fatalities', bar:10},
+    {cls:'', lbl:'Open NCRs', val:`${NCRS.filter(n=>n.status==='Open').length}`, sub:'Total 42', bar:17},
+    {cls:'k-teal', lbl:'Safety Obs.', val:'1,240', sub:'Active culture', bar:100}
+  ].map(k=>`<div class="kpi ${k.cls}"><div class="lbl">${k.lbl}</div><div class="val">${k.val}</div><div class="sub">${k.sub}</div><div class="bar"><i style="width:${Math.max(2,Math.min(100,k.bar))}%"></i></div></div>`).join('');
+}
+
+function renderAllKPIs(){
+  renderOverviewKPIs();
+  renderFinancialKPIs();
+  renderEVMKPIs();
+  renderContractorKPIs();
+  renderRigKPIs();
+  renderRiskKPIs();
+  renderProcKpis();
+  renderHSEKPIs();
+}
+
+/* ============================================================
+   12. RENDER TABLES
+   ============================================================ */
+function renderFinTable(){
+  document.querySelector('#finTable tbody').innerHTML = YEARS.map((y,i)=>`
+    <tr><td style="font-weight:600;color:#dbe8f8">${y}${i > SPLIT_IDX ? ' <span style="color:#7f94b3;font-size:9px">(fcst)</span>' : ''}</td>
+      <td class="num">${nf(FM_PROD_PLANNED[i])}</td>
+      <td class="num" style="color:${FM_PROD_ACTUAL[i]<FM_PROD_PLANNED[i]?'#ef5b6b':''}">${nf(FM_PROD_ACTUAL[i])}</td>
+      <td class="num">${nf(FM_REVENUE[i],1)}</td>
+      <td class="num">${nf(FM_ROYALTY[i],1)}</td>
+      <td class="num">${nf(FM_OPEX[i],1)}</td>
+      <td class="num">${nf(FM_CAPEX[i],1)}</td>
+      <td class="num ${FM_NET[i]>=0?'pos':'neg'}">${FM_NET[i]>=0?'+':'−'}${nf(Math.abs(FM_NET[i]),1)}</td>
+      <td class="num ${FM_CUM[i]>=0?'pos':'neg'}">${FM_CUM[i]>=0?'+':'−'}${nf(Math.abs(FM_CUM[i]),1)}</td>
+    </tr>`).join('') + `<tr class="tot"><td>TOTAL</td>
+      <td class="num">${nf(FM_PROD_PLANNED.reduce((a,b)=>a+b,0)/20)}</td>
+      <td class="num">${nf(FM_PROD_ACTUAL.reduce((a,b)=>a+b,0)/20)}</td>
+      <td class="num">${nf(TOTAL_REVENUE,1)}</td>
+      <td class="num">${nf(FM_ROYALTY.reduce((a,b)=>a+b,0),1)}</td>
+      <td class="num">${nf(TOTAL_OPEX,1)}</td>
+      <td class="num">${nf(TOTAL_CAPEX,1)}</td>
+      <td class="num pos">+${nf(TOTAL_NET,1)}</td>
+      <td class="num pos">+${nf(FM_CUM[FM_CUM.length-1],1)}</td></tr>`;
+}
+
+function renderCostTable(){
+  const cpiCls = v => v>=1?'pos':'neg';
+  document.querySelector('#costTable tbody').innerHTML = WBS.map(w=>{
+    const cpi = w.ac>0 ? w.ev/w.ac : 1;
+    const spi = w.pv>0 ? w.ev/w.pv : 1;
+    const eac = cpi>0 ? w.bac/cpi : w.bac;
+    const vac = w.bac - eac;
+    const cv = w.ev - w.ac;
+    const sv = w.ev - w.pv;
+    const pct = w.ev/w.bac*100;
+    const barCls = pct>=50?'g-teal':pct>=20?'g-amber':'g-grey';
+    return `<tr>
+      <td style="color:#7f94b3">${w.code}</td>
+      <td style="font-weight:600;color:#dbe8f8">${w.name}</td>
+      <td class="num">${nf(w.bac)}</td><td class="num">${nf(w.pv)}</td>
+      <td class="num">${nf(w.ev)}</td><td class="num">${nf(w.ac)}</td>
+      <td class="num ${cv>=0?'pos':'neg'}">${cv>=0?'+':'−'}${nf(Math.abs(cv),1)}</td>
+      <td class="num ${sv>=0?'pos':'neg'}">${sv>=0?'+':'−'}${nf(Math.abs(sv),1)}</td>
+      <td class="num ${cpiCls(cpi)}">${cpi.toFixed(2)}</td>
+      <td class="num ${cpiCls(spi)}">${spi.toFixed(2)}</td>
+      <td class="num">${nf(eac)}</td>
+      <td class="num ${vac>=0?'pos':'neg'}">${vac>=0?'+':'−'}${nf(Math.abs(vac),1)}</td>
+      <td><span class="pbar"><i class="${barCls}" style="width:${Math.min(100,pct)}%"></i></span>${pct.toFixed(1)}%</td>
+    </tr>`;
+  }).join('') + `<tr class="tot"><td></td><td>TOTAL</td>
+    <td class="num">${nf(TOT.bac)}</td><td class="num">${nf(TOT.pv)}</td>
+    <td class="num">${nf(TOT.ev)}</td><td class="num">${nf(TOT.ac)}</td>
+    <td class="num ${CV>=0?'pos':'neg'}">${CV>=0?'+':'−'}${nf(Math.abs(CV),1)}</td>
+    <td class="num ${SV>=0?'pos':'neg'}">${SV>=0?'+':'−'}${nf(Math.abs(SV),1)}</td>
+    <td class="num ${CPI>=1?'pos':'neg'}">${CPI.toFixed(2)}</td>
+    <td class="num ${SPI>=1?'pos':'neg'}">${SPI.toFixed(2)}</td>
+    <td class="num">${nf(EAC)}</td>
+    <td class="num ${VAC>=0?'pos':'neg'}">${VAC>=0?'+':'−'}${nf(Math.abs(VAC),1)}</td>
+    <td>${(TOT.ev/TOT.bac*100).toFixed(1)}%</td></tr>`;
+  document.getElementById('costSub').textContent = `BAC $${nf(TOT.bac)}M · EAC $${nf(EAC)}M · VAC −$${nf(Math.abs(VAC))}M · TCPI ${TCPI.toFixed(2)}`;
+}
+
+function renderContractorEVMTable(){
+  document.querySelector('#contractorEvmTable tbody').innerHTML = Object.keys(CONTRACTOR_EVM).map(k=>{
+    const c = CONTRACTOR_EVM[k];
+    const pct = c.ev / Math.max(0.01, c.bac) * 100;
+    const barCls = pct>=50?'g-teal':pct>=20?'g-amber':'g-grey';
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${c.name}</td>
+      <td>${c.type}</td>
+      <td class="num">${nf(c.bac)}</td><td class="num">${nf(c.pv)}</td>
+      <td class="num">${nf(c.ev)}</td><td class="num">${nf(c.ac)}</td>
+      <td class="num ${c.cpi>=1?'pos':'neg'}">${c.cpi.toFixed(2)}</td>
+      <td class="num ${c.spi>=1?'pos':'neg'}">${c.spi.toFixed(2)}</td>
+      <td class="num">${nf(c.eac)}</td>
+      <td class="num ${c.vac>=0?'pos':'neg'}">${c.vac>=0?'+':'−'}${nf(Math.abs(c.vac),1)}</td>
+      <td><span class="pbar"><i class="${barCls}" style="width:${Math.min(100,pct)}%"></i></span>${pct.toFixed(1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDelayTable(){
+  document.getElementById('delaySub').textContent = `Total delay ${nf(TOT_DELAY_DAYS)} days · Financial impact $${nf(TOT_IMPACT,1)}M`;
+  document.querySelector('#delayTable tbody').innerHTML = Object.keys(CONTRACTOR_STATS).map(c=>{
+    const s = CONTRACTOR_STATS[c];
+    const totalImpact = s.delayCost + s.deferredRev;
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${c}</td>
+      <td class="num">${s.wells}</td><td class="num">${nf(s.plannedDays)}</td>
+      <td class="num">${nf(s.actualDays)}</td>
+      <td class="num" style="color:#ef5b6b;font-weight:600">+${nf(s.delayDays)}</td>
+      <td class="num pos">${s.onTime}</td><td class="num neg">${s.delayed}</td>
+      <td class="num">${nf(s.delayCost,1)}</td>
+      <td class="num">${nf(s.deferredRev,1)}</td>
+      <td class="num" style="color:#ef5b6b;font-weight:700">$${nf(totalImpact,1)}M</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderContractorFinTable(){
+  document.querySelector('#contractorFinTable tbody').innerHTML = CONTRACTOR_DATA.map(c=>{
+    const outstanding = c.invoiced - c.paid;
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${c.short}</td>
+      <td>${c.type}</td>
+      <td class="num">${nf(c.value)}</td><td class="num">${nf(c.invoiced)}</td>
+      <td class="num">${nf(c.paid)}</td><td class="num">${nf(c.retention)}</td>
+      <td class="num ${outstanding>0?'neg':'pos'}">${nf(outstanding)}</td>
+      <td class="num">${nf(c.aging0_30||0,1)}</td><td class="num">${nf(c.aging30_60||0,1)}</td>
+      <td class="num">${nf(c.aging60_90||0,1)}</td><td class="num ${(c.aging90||0)>0?'neg':''}">${nf(c.aging90||0,1)}</td>
+      <td class="num ${(c.costOverrun||0)>0?'neg':'pos'}">${(c.costOverrun||0)>0?'+':'−'}${nf(Math.abs(c.costOverrun||0),1)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderScorecards(){
+  document.getElementById('contractorScorecards').innerHTML = Object.keys(CONTRACTOR_STATS).map(c=>{
+    const s = CONTRACTOR_STATS[c];
+    const onTimePct = s.onTime / Math.max(1, s.onTime + s.delayed) * 100;
+    const cls = onTimePct >= 70 ? 'sc-good' : onTimePct >= 40 ? 'sc-warn' : 'sc-bad';
+    const evm = CONTRACTOR_EVM[c] || {cpi:1, spi:1};
+    return `<div class="scorecard ${cls}">
+      <div class="sc-h">
+        <div><div class="sc-name">${c}</div><div class="sc-role">Drilling Contractor</div></div>
+        <span class="badge ${onTimePct>=70?'b-ready':onTimePct>=40?'b-const':'b-plan'}">${onTimePct>=70?'Good':onTimePct>=40?'Fair':'Poor'}</span>
+      </div>
+      <div class="sc-grid">
+        <div class="sc-item"><span class="k">Wells</span><span class="v">${s.wells}</span></div>
+        <div class="sc-item"><span class="k">Drilled</span><span class="v">${s.drilled}</span></div>
+        <div class="sc-item"><span class="k">On-Time %</span><span class="v" style="color:${onTimePct>=70?'#4fe0c0':onTimePct>=40?'#ffc274':'#ef5b6b'}">${onTimePct.toFixed(1)}%</span></div>
+        <div class="sc-item"><span class="k">Avg Delay</span><span class="v" style="color:#ffc274">${(s.delayDays/Math.max(1,s.wells)).toFixed(1)}d</span></div>
+        <div class="sc-item"><span class="k">CPI</span><span class="v" style="color:${evm.cpi>=1?'#4fe0c0':'#ef5b6b'}">${evm.cpi.toFixed(2)}</span></div>
+        <div class="sc-item"><span class="k">SPI</span><span class="v" style="color:${evm.spi>=1?'#4fe0c0':'#ef5b6b'}">${evm.spi.toFixed(2)}</span></div>
+        <div class="sc-item"><span class="k">Delay Cost</span><span class="v" style="color:#ef5b6b">$${s.delayCost.toFixed(1)}M</span></div>
+        <div class="sc-item"><span class="k">Deferred</span><span class="v" style="color:#ef5b6b">$${s.deferredRev.toFixed(1)}M</span></div>
+        <div class="sc-item"><span class="k">Impact</span><span class="v" style="color:#ef5b6b">$${(s.delayCost+s.deferredRev).toFixed(1)}M</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRigTable(){
+  const rigNames = Object.keys(RIG_STATS).sort((a,b)=>RIG_STATS[a].contractor.localeCompare(RIG_STATS[b].contractor) || a.localeCompare(b));
+  document.querySelector('#rigTable tbody').innerHTML = rigNames.map(rig=>{
+    const s = RIG_STATS[rig];
+    const tagCls = s.drilling > 0 ? 't-drilling' : s.drilled > 0 ? 't-drilled' : 't-planned';
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${rig}</td>
+      <td>${s.contractor}</td>
+      <td class="num">${s.wells}</td><td class="num pos">${s.drilled}</td>
+      <td class="num" style="color:#ffc274">${s.drilling}</td><td class="num" style="color:#8fa3c0">${s.planned}</td>
+      <td class="num">${s.totalDays}</td><td class="num">${s.avgDays.toFixed(1)}</td>
+      <td class="num" style="color:#ef5b6b">${s.delayDays}</td>
+      <td>${fmtD(s.firstSpud)}</td><td>${fmtD(s.lastActivity)}</td>
+      <td><span class="tag ${tagCls}">${s.currentWell}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRigGantt(){
+  const rigNames = Object.keys(RIG_STATS).sort((a,b)=>RIG_STATS[a].contractor.localeCompare(RIG_STATS[b].contractor) || a.localeCompare(b));
+  const totalProjDays = daysBetween(PROJECT_START, PROJECT_END);
+  let html = `<div class="gantt-header"><div style="font-size:10.5px;color:#93a9c7;font-weight:600;text-transform:uppercase">Rig</div><div class="gantt-years">`;
+  for(let y=2023;y<=2042;y+=2) html += `<span>${y}</span>`;
+  html += `</div></div>`;
+  rigNames.forEach(rig=>{
+    const wells = rigGroups[rig].sort((a,b)=>a.spud-b.spud);
+    const bars = wells.map(w=>{
+      const left = (daysBetween(PROJECT_START, w.spud) / totalProjDays * 100);
+      const width = (daysBetween(w.spud, w.completion || w.planCompletion) / totalProjDays * 100);
+      const cls = w.status==='Drilled'?'done':w.status==='Drilling'?'active':'plan';
+      return `<div class="gantt-bar ${cls}" style="left:${left}%;width:${Math.max(0.15,width)}%" title="${w.id}"></div>`;
+    }).join('');
+    html += `<div class="gantt-row"><div class="gantt-label" style="font-size:10.5px">${rig}</div>
+      <div class="gantt-track" style="height:22px">${bars}</div></div>`;
+  });
+  document.getElementById('rigGantt').innerHTML = html;
+}
+
+function renderRiskTable(){
+  const riskScoreCls = s => s>=15?'t-atrisk':s>=10?'t-drilling':s>=5?'t-planned':'t-drilled';
+  document.getElementById('riskSub').textContent = `${RISKS.length} risks`;
+  document.querySelector('#riskTable tbody').innerHTML = RISKS.map(r=>`
+    <tr><td style="font-weight:700;color:#dbe8f8">${r.id}</td>
+      <td style="white-space:normal;min-width:280px;color:#d8e6f8">${r.risk}</td>
+      <td>${r.cat}</td><td class="num">${r.p}</td><td class="num">${r.i}</td>
+      <td class="num"><span class="tag ${riskScoreCls(r.score)}">${r.score}</span></td>
+      <td>${r.owner}</td><td>${r.resp}</td>
+      <td><span class="tag ${r.status==='Active'?'t-active':'t-planned'}">${r.status}</span></td>
+    </tr>`).join('');
+  // Heat map
+  const heat = Array.from({length:5}, ()=>Array.from({length:5}, ()=>[]));
+  RISKS.forEach(r => { heat[r.i-1][r.p-1].push(r.id); });
+  let html = '<div class="hm-cell-label top"></div>';
+  for(let p=1; p<=5; p++) html += `<div class="hm-cell-label top">P${p}</div>`;
+  for(let i=5; i>=1; i--){
+    html += `<div class="hm-cell-label">I${i}</div>`;
+    for(let p=1; p<=5; p++){
+      const ids = heat[i-1][p-1], sev = i*p;
+      const cls = sev>=15?'hm-red':sev>=10?'hm-orange':sev>=5?'hm-yellow':'hm-green';
+      html += `<div class="hm-cell ${cls}">${ids.length?ids.map(id=>`<span class="hm-tag">${id}</span>`).join(''):''}</div>`;
+    }
+  }
+  document.getElementById('heatMap').innerHTML = html;
+}
+
+function renderContractCards(){
+  document.getElementById('contractorCards').innerHTML = CONTRACTOR_DATA.map(c=>{
+    const bcls = c.status==='Active'?'b-ready':c.status==='Closed'?'b-closed':'b-const';
+    return `<div class="cc ${c.cls||''}">
+      <div class="cc-h"><div><div class="nm">${c.name}</div><div class="ty">${c.type}</div></div><span class="badge ${bcls}">${c.status}</span></div>
+      <div class="cc-scope">${c.scope}</div>
+      <div class="cc-grid">
+        <div><div class="k">Value</div><div class="v">$${nf(c.value)}M</div></div>
+        <div><div class="k">Paid</div><div class="v">$${nf(c.paid)}M</div></div>
+        <div><div class="k">Retention</div><div class="v">$${nf(c.retention)}M</div></div>
+        <div><div class="k">Outstanding</div><div class="v">$${nf(c.invoiced-c.paid)}M</div></div>
+      </div>
+      ${c.rigs && c.rigs!=='—' ? `<div style="font-size:10.5px;color:#7f94b3"><b style="color:#dbe8f8">Rigs:</b> ${c.rigs}</div>` : ''}
+      <div class="cc-prog"><div style="display:flex;justify-content:space-between;font-size:10px;color:#7f94b3;margin-bottom:3px"><span>Progress</span><span style="color:#dbe8f8;font-weight:600">${c.progress}%</span></div><div class="mini"><i style="width:${c.progress}%;background:${c.status==='Closed'?'#3c5677':'linear-gradient(90deg,#2ec4a6,#4a8cf4)'}"></i></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderContractTable(){
+  const tcv = CONTRACTOR_DATA.reduce((a,c)=>a+c.value,0);
+  const tinv = CONTRACTOR_DATA.reduce((a,c)=>a+c.invoiced,0);
+  const tpaid = CONTRACTOR_DATA.reduce((a,c)=>a+c.paid,0);
+  const tret = CONTRACTOR_DATA.reduce((a,c)=>a+c.retention,0);
+  document.querySelector('#contractTable tbody').innerHTML = CONTRACTOR_DATA.map(c=>`
+    <tr><td style="font-weight:700;color:#dbe8f8">${c.name}</td>
+      <td>${c.type}</td><td style="white-space:normal;min-width:260px">${c.scope}</td>
+      <td class="num">${nf(c.value)}</td><td class="num">${nf(c.invoiced)}</td>
+      <td class="num">${nf(c.paid)}</td><td class="num">${nf(c.retention)}</td>
+      <td class="num ${c.invoiced-c.paid>0?'neg':'pos'}">${nf(c.invoiced-c.paid)}</td>
+      <td><span class="pbar"><i class="${c.status==='Closed'?'g-grey':c.progress>=50?'g-teal':'g-amber'}" style="width:${c.progress}%"></i></span>${c.progress}%</td>
+      <td><span class="tag ${c.status==='Active'?'t-active':c.status==='Closed'?'t-closed':'t-planned'}">${c.status}</span></td>
+    </tr>`).join('') + `<tr class="tot"><td colspan="3">TOTAL</td>
+      <td class="num">${nf(tcv)}</td><td class="num">${nf(tinv)}</td>
+      <td class="num">${nf(tpaid)}</td><td class="num">${nf(tret)}</td>
+      <td class="num neg">${nf(tinv-tpaid)}</td><td colspan="2"></td></tr>`;
+}
+
+function renderDrillRecords(){
+  const fc = document.getElementById('drillFilterContr').value;
+  const fr = document.getElementById('drillFilterRig').value;
+  const fs = document.getElementById('drillFilterStatus').value;
+  const rows = WELLS.filter(w=>{
+    if(fc && w.contractor!==fc) return false;
+    if(fr && w.rig!==fr) return false;
+    if(fs && w.status!==fs) return false;
+    return true;
+  }).sort((a,b)=>b.spud - a.spud);
+  document.querySelector('#drillRecordsTable tbody').innerHTML = rows.map(w=>{
+    const actual = w.status === 'Drilled' ? w.actualDays : '~'+w.forecastDays;
+    const compl = w.completion || w.planCompletion;
+    const varAmt = w.actual > 0 ? w.actual - w.budget : 0;
+    const tagCls = w.status==='Drilled'?'t-drilled':w.status==='Drilling'?'t-drilling':'t-planned';
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${w.id}</td>
+      <td>${w.contractor}</td><td>${w.rig}</td>
+      <td><span class="tag ${tagCls}">${w.status}</span></td>
+      <td>${w.formation}</td>
+      <td class="num">${w.plannedDays}</td><td class="num">${actual}</td>
+      <td class="num" style="color:${w.delayDays>0?'#ef5b6b':'#4fe0c0'}">${w.delayDays>0?'+':''}${w.delayDays}</td>
+      <td>${fmtD(w.spud)}</td><td>${fmtD(compl)}</td>
+      <td class="num">${w.budget.toFixed(1)}</td>
+      <td class="num">${w.actual>0?w.actual.toFixed(1):'—'}</td>
+      <td class="num ${varAmt>0?'neg':varAmt<0?'pos':''}">${w.actual>0?(varAmt>0?'−':'+')+Math.abs(varAmt).toFixed(1):'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderProdRecords(){
+  const fc = document.getElementById('prodFilterContr').value;
+  const fr = document.getElementById('prodFilterRig').value;
+  const rows = WELLS.filter(w=>{
+    if(w.status !== 'Drilled') return false;
+    if(fc && w.contractor !== fc) return false;
+    if(fr && w.rig !== fr) return false;
+    return true;
+  }).sort((a,b)=>b.completion - a.completion);
+  document.querySelector('#prodRecordsTable tbody').innerHTML = rows.map(w=>`
+    <tr>
+      <td style="font-weight:700;color:#dbe8f8">${w.id}</td>
+      <td>${w.contractor}</td><td>${w.rig}</td>
+      <td>${w.formation}</td><td>${fmtD(w.completion)}</td>
+      <td class="num">${w.daysOnProd}</td>
+      <td class="num">${nf(w.initialRate)}</td>
+      <td class="num">${nf(w.cumulative/1000,1)}</td>
+      <td class="num pos">$${w.revenueToDate}M</td>
+    </tr>`).join('');
+}
+
+function renderWellTable(){
+  const fc = document.getElementById('wContr')?.value || '';
+  const fr = document.getElementById('wRig')?.value || '';
+  const fp = document.getElementById('wPad')?.value || '';
+  const fst = document.querySelector('.chip[data-f].on')?.dataset.f || 'all';
+  const ft = document.getElementById('wSearch')?.value.trim().toLowerCase() || '';
+  const rows = WELLS.filter(w=>{
+    if(fst!=='all' && w.status!==fst) return false;
+    if(fp && w.pad!==fp) return false;
+    if(fc && w.contractor!==fc) return false;
+    if(fr && w.rig!==fr) return false;
+    if(ft && !(w.id.toLowerCase().includes(ft) || w.pad.toLowerCase().includes(ft) || w.formation.toLowerCase().includes(ft) || w.contractor.toLowerCase().includes(ft) || (w.rig||'').toLowerCase().includes(ft))) return false;
+    return true;
+  });
+  document.querySelector('#wellTable tbody').innerHTML = rows.map(w=>{
+    const varAmt = w.actual>0 ? w.actual - w.budget : 0;
+    const progCls = w.status==='Drilled'?'g-teal':w.status==='Drilling'?'g-amber':'g-grey';
+    const tagCls = w.status==='Drilled'?'t-drilled':w.status==='Drilling'?'t-drilling':'t-planned';
+    const compl = w.completion ? fmtD(w.completion) : (w.planCompletion ? '~'+fmtD(w.planCompletion) : '—');
+    const actual = w.status==='Drilled' ? w.actualDays : '~'+w.forecastDays;
+    return `<tr>
+      <td style="font-weight:700;color:#dbe8f8">${w.id}</td>
+      <td>${w.pad}</td><td><span class="tag ${tagCls}">${w.status}</span></td>
+      <td style="font-weight:600;color:#dbe8f8">${w.contractor}</td>
+      <td>${w.rig||'—'}</td><td>${w.formation}</td>
+      <td class="num">${w.plannedDays}</td><td class="num">${actual}</td>
+      <td class="num" style="color:${w.delayDays>0?'#ef5b6b':'#4fe0c0'};font-weight:600">${w.delayDays>0?'+':''}${w.delayDays}</td>
+      <td>${fmtD(w.spud)}</td><td>${compl}</td>
+      <td><span class="pbar"><i class="${progCls}" style="width:${w.progress}%"></i></span>${w.progress}%</td>
+      <td class="num">${w.budget.toFixed(1)}</td>
+      <td class="num">${w.actual>0?w.actual.toFixed(1):'—'}</td>
+      <td><button class="view-schematic-btn" onclick="openWellSchematic('${w.id}')">View</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderStaticTables(){
+  document.querySelector('#ncrTable tbody').innerHTML = NCRS.map(n=>`
+    <tr><td style="font-weight:700;color:#dbe8f8">${n.id}</td>
+      <td>${n.date}</td><td>${n.pkg}</td>
+      <td style="white-space:normal;min-width:300px">${n.desc}</td>
+      <td>${n.disp}</td><td>${n.owner}</td>
+      <td><span class="tag ${n.status==='Open'?'t-drilling':'t-drilled'}">${n.status}</span></td>
+    </tr>`).join('');
+  document.querySelector('#stakeTable tbody').innerHTML = STAKEHOLDERS.map(s=>`
+    <tr><td style="font-weight:600;color:#dbe8f8">${s.name}</td>
+      <td>${s.type}</td><td>${s.inf}</td><td>${s.int}</td>
+      <td>${s.strategy}</td><td style="white-space:normal;min-width:260px">${s.engagement}</td>
+      <td><span class="tag ${s.status==='Engaged'?'t-active':'t-planned'}">${s.status}</span></td>
+    </tr>`).join('');
+  document.querySelector('#commTable tbody').innerHTML = COMMS.map(c=>`
+    <tr><td style="font-weight:600;color:#dbe8f8">${c.aud}</td>
+      <td>${c.del}</td><td>${c.freq}</td><td>${c.fmt}</td><td>${c.own}</td>
+    </tr>`).join('');
+}
+
+function renderAllTables(){
+  renderFinTable();
+  renderCostTable();
+  renderContractorEVMTable();
+  renderDelayTable();
+  renderContractorFinTable();
+  renderScorecards();
+  renderRigTable();
+  renderRigGantt();
+  renderRiskTable();
+  renderContractCards();
+  renderContractTable();
+  renderDrillRecords();
+  renderProdRecords();
+  renderWellTable();
+  renderStaticTables();
+}
+
+/* ============================================================
+   13. SCHEDULE (Gantt + milestones)
+   ============================================================ */
+function renderGantt(){
+  let html = `<div class="gantt-header"><div style="font-size:10.5px;color:#93a9c7;font-weight:600;text-transform:uppercase">Phase (click for details)</div><div class="gantt-years">`;
+  for(let y=2023;y<=2042;y+=2) html += `<span>${y}</span>`;
+  html += `</div></div>`;
+  PHASES.forEach((p, idx)=>{
+    html += `<div class="gantt-row" data-phase-idx="${idx}"><div class="gantt-label"><span class="expand-icon">▶</span>${p.name}</div>
+      <div class="gantt-track"><div class="gantt-bar ${p.cls}" style="left:${p.start}%;width:${p.end-p.start}%"></div></div></div>`;
+  });
+  document.getElementById('gantt').innerHTML = html;
+  document.querySelectorAll('.gantt-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      const idx = parseInt(row.dataset.phaseIdx);
+      const phase = PHASES[idx];
+      const acts = PHASE_ACTIVITIES[phase.name] || [];
+      let content = `<div style="margin-bottom:16px;color:#9db2cf;font-size:12px"><b style="color:#eaf3ff">${phase.name}</b></div>
+        <table style="width:100%;font-size:12px"><thead><tr>
+          <th style="text-align:left;padding:8px 10px">ID</th><th style="text-align:left;padding:8px 10px">Activity</th>
+          <th style="text-align:left;padding:8px 10px">Start</th><th style="text-align:left;padding:8px 10px">End</th>
+          <th style="text-align:right;padding:8px 10px">Days</th><th style="text-align:right;padding:8px 10px">Progress</th>
+        </tr></thead><tbody>`;
+      acts.forEach(a=>{
+        content += `<tr><td style="padding:7px 10px;color:#7f94b3">${a.id}</td>
+          <td style="padding:7px 10px;color:#eaf3ff;font-weight:600">${a.name}</td>
+          <td style="padding:7px 10px">${a.start}</td><td style="padding:7px 10px">${a.end}</td>
+          <td style="padding:7px 10px;text-align:right">${a.dur}</td>
+          <td style="padding:7px 10px;text-align:right"><span class="pbar"><i class="${a.progress>=100?'g-teal':a.progress>=50?'g-amber':'g-grey'}" style="width:${a.progress}%"></i></span>${a.progress}%</td></tr>`;
+      });
+      content += `</tbody></table>`;
+      openModal(phase.name + ' — Activities', content);
+    });
+  });
+}
+
+function renderMilestones(){
+  document.getElementById('msList').innerHTML = MILESTONES.map(m=>{
+    const cls = m.s==='done'?'ms-done':m.s==='active'?'ms-active':'ms-plan';
+    const st = m.s==='done'?'ACHIEVED':m.s==='active'?'IN PROGRESS':'FORECAST';
+    const col = m.s==='done'?'#4fe0c0':m.s==='active'?'#ffc274':'#7f94b3';
+    return `<div class="ms"><div class="msdot ${cls}"></div>
+      <div><div class="t">${m.t}</div><div class="d">${m.d}</div></div>
+      <div class="dt"><b>${m.dt}</b><span style="color:${col};font-size:9.5px;font-weight:700">${st}</span></div></div>`;
+  }).join('');
+}
+
+/* ============================================================
+   14. PAD LIST
+   ============================================================ */
+function renderPadList(){
+  document.getElementById('padListCount').textContent = `${PADS.length} pads`;
+  document.getElementById('padList').innerHTML = PADS.slice(0,50).map(p=>{
+    const w = WELLS.find(x=>x.pad===p.id);
+    let badge, bcls;
+    if(w.status === 'Drilled' || w.status === 'Drilling'){ badge='Built'; bcls='b-ready'; }
+    else if(isUnderConstruction(w)){ badge='Under Construction'; bcls='b-const'; }
+    else { badge='Planned'; bcls='b-plan'; }
+    return `<div class="paditem">
+      <div class="top"><span class="nm">${p.id} <span class="meta2">· ${p.contractor} · ${p.manifold}</span></span><span class="badge ${bcls}">${badge}</span></div>
+      <div class="meta2">${w.rig||'—'} · ${p.target} · ${w.status}</div>
+      <div class="mini"><i style="width:${p.progress}%"></i></div>
+      <div class="meta2" style="text-align:right">${p.progress}% complete</div>
+    </div>`;
+  }).join('') + `<div style="text-align:center;font-size:10px;color:#7f94b3;padding:8px 0">… and ${PADS.length-50} more pads</div>`;
+}
+
+/* ============================================================
+   15. FULL REFRESH
+   ============================================================ */
+function refreshAll(){
+  const scrollY = window.scrollY;
+  recomputeDerived();
+  renderAllKPIs();
+  renderAllTables();
+  buildMapMarkers();
+  renderPadList();
+  rebuildAllCharts();
+  renderGantt();
+  renderMilestones();
+  populateDropdowns();
+  window.scrollTo(0, scrollY);
+}
+
+/* ============================================================
+   16. DROPDOWNS
+   ============================================================ */
+function populateDropdowns(){
+  // Map filters
+  const mapFilterContr = document.getElementById('mapFilterContr');
+  if(mapFilterContr.options.length === 1){
+    ['NIDC','PEDEX'].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; mapFilterContr.appendChild(o); });
+    const mf = document.getElementById('mapFilterForm');
+    ['Sarvak','Ilam','Fahliyan','Gadvan'].forEach(f=>{ const o=document.createElement('option'); o.value=f; o.textContent=f; mf.appendChild(o); });
+  }
+  // Rig options
+  const rigs = [...new Set(WELLS.map(w=>w.rig).filter(Boolean))].sort();
+  ['mapFilterRig','drillFilterRig','prodFilterRig','wRig'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const current = sel.value;
+    sel.innerHTML = id==='mapFilterRig'||id==='drillFilterRig'||id==='prodFilterRig' ? '<option value="">All rigs</option>' : '<option value="">All rigs</option>';
+    rigs.forEach(r=>{ const o=document.createElement('option'); o.value=r; o.textContent=r; sel.appendChild(o); });
+    sel.value = current;
+  });
+  // Contractors
+  ['drillFilterContr','prodFilterContr','wContr','invoiceContr'].forEach(id=>{
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const current = sel.value;
+    sel.innerHTML = '<option value="">' + (id==='invoiceContr'?'Select contractor':'All contractors') + '</option>';
+    ['NIDC','PEDEX'].forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+    sel.value = current;
+  });
+  // Pads
+  const wPad = document.getElementById('wPad');
+  if(wPad){
+    const current = wPad.value;
+    wPad.innerHTML = '<option value="">All pads</option>';
+    PADS.forEach(p=>{ const o=document.createElement('option'); o.value=p.id; o.textContent=p.id; wPad.appendChild(o); });
+    wPad.value = current;
+  }
+  // Data entry dropdowns
+  const startDrillWell = document.getElementById('startDrillWell');
+  if(startDrillWell){
+    startDrillWell.innerHTML = '';
+    WELLS.filter(w=>w.status==='Planned').slice(0,50).forEach(w=>{
+      const o=document.createElement('option'); o.value=w.id; o.textContent=`${w.id} · ${w.formation} · spud ${fmtD(w.spud)}`; startDrillWell.appendChild(o);
+    });
+  }
+  const updateProgressWell = document.getElementById('updateProgressWell');
+  if(updateProgressWell){
+    updateProgressWell.innerHTML = '';
+    WELLS.filter(w=>w.status==='Drilling').forEach(w=>{
+      const o=document.createElement('option'); o.value=w.id; o.textContent=`${w.id} · ${w.progress}% · ${nf(w.currentDepth)}m`; updateProgressWell.appendChild(o);
+    });
+  }
+  const completeDrillWell = document.getElementById('completeDrillWell');
+  if(completeDrillWell){
+    completeDrillWell.innerHTML = '';
+    WELLS.filter(w=>w.status==='Drilling').forEach(w=>{
+      const o=document.createElement('option'); o.value=w.id; o.textContent=`${w.id} · ${w.formation}`; completeDrillWell.appendChild(o);
+    });
+  }
+  const prodWellSel = document.getElementById('prodWellSel');
+  if(prodWellSel){
+    prodWellSel.innerHTML = '';
+    WELLS.filter(w=>w.status==='Drilled').slice(0,50).forEach(w=>{
+      const o=document.createElement('option'); o.value=w.id; o.textContent=`${w.id} · ${nf(w.initialRate)} bbl/d`; prodWellSel.appendChild(o);
+    });
+  }
+  const paramWellSel = document.getElementById('paramWellSel');
+  if(paramWellSel){
+    paramWellSel.innerHTML = '';
+    WELLS.slice(0, 100).forEach(w=>{
+      const o=document.createElement('option'); o.value=w.id; o.textContent=`${w.id} · ${w.status} · ${w.plannedDays}d`; paramWellSel.appendChild(o);
+    });
+  }
+  const newRiskCat = document.getElementById('newRiskCat');
+  if(newRiskCat && newRiskCat.options.length < 2){
+    ['Cost','Schedule','Technical','External','Financial','HSE','Procurement','Resource','Stakeholder','IT'].forEach(c=>{
+      const o=document.createElement('option'); o.value=c; o.textContent=c; newRiskCat.appendChild(o);
+    });
+  }
+}
+
+/* ============================================================
+   17. DATA ENTRY ACTIONS
+   ============================================================ */
+function startDrilling(){
+  const wellId = document.getElementById('startDrillWell').value;
+  if(!wellId){ showToast('No well selected', true); return; }
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w || w.status !== 'Planned'){ showToast('Well not available for drilling', true); return; }
+  w.status = 'Drilling';
+  w.spud = new Date(DATA_DATE);
+  w.completion = null;
+  w.planCompletion = addDays(w.spud, w.forecastDays);
+  w.progress = 1;
+  w.currentDepth = Math.round(w.depth * 0.01);
+  w.actual = +(w.budget * 0.01).toFixed(1);
+  // Assign rig
+  const rigs = w.contractor === 'NIDC' ? NIDC_RIGS : PEDEX_RIGS;
+  const usedRigs = new Set(WELLS.filter(x=>x.status==='Drilling' && x.id !== w.id && x.contractor === w.contractor).map(x=>x.rig));
+  const freeRig = rigs.find(r=>!usedRigs.has(r)) || rigs[0];
+  w.rig = freeRig;
+  refreshAll();
+  showToast(`✓ Started drilling ${w.id} with rig ${w.rig}`);
+}
+
+function updateDrillDepth(){
+  const wellId = document.getElementById('updateProgressWell').value;
+  const newDepth = parseFloat(document.getElementById('updateDepthInput').value);
+  if(!wellId){ showToast('No well selected', true); return; }
+  if(isNaN(newDepth) || newDepth < 0){ showToast('Invalid depth', true); return; }
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w || w.status !== 'Drilling'){ showToast('Well is not drilling', true); return; }
+  if(newDepth > w.depth){ showToast(`Depth exceeds TD (${w.depth}m)`, true); return; }
+  w.currentDepth = newDepth;
+  w.progress = Math.min(99, Math.round(newDepth / w.depth * 100));
+  w.actual = +(w.budget * (w.progress/100) * 1.02).toFixed(1);
+  refreshAll();
+  showToast(`✓ Updated ${w.id} to ${nf(newDepth)}m (${w.progress}%)`);
+}
+
+function completeDrilling(){
+  const wellId = document.getElementById('completeDrillWell').value;
+  if(!wellId){ showToast('No well selected', true); return; }
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w || w.status !== 'Drilling'){ showToast('Well is not drilling', true); return; }
+  w.status = 'Drilled';
+  w.completion = new Date(DATA_DATE);
+  w.actualDays = Math.max(1, daysBetween(w.spud, DATA_DATE));
+  w.delayDays = w.actualDays - w.plannedDays;
+  w.progress = 100;
+  w.currentDepth = w.depth;
+  w.actual = +(w.budget * (1 + Math.max(0, w.delayPct) * 0.6)).toFixed(1);
+  w.initialRate = Math.round(EXPECTED_RATE[w.formation] * (0.85 + Math.random() * 0.3));
+  w.daysOnProd = 1;
+  w.cumulative = w.initialRate;
+  w.revenueToDate = +(w.cumulative * 65 / 1e6).toFixed(2);
+  refreshAll();
+  showToast(`✓ Completed ${w.id}. Initial rate: ${nf(w.initialRate)} bbl/d`);
+}
+
+function logInvoice(){
+  const contractor = document.getElementById('invoiceContr').value;
+  const invoice = parseFloat(document.getElementById('invoiceAmt').value) || 0;
+  const paid = parseFloat(document.getElementById('paidAmt').value) || 0;
+  if(!contractor){ showToast('Select a contractor', true); return; }
+  if(invoice <= 0 && paid <= 0){ showToast('Enter invoice or payment amount', true); return; }
+  const c = CONTRACTOR_DATA.find(x=>x.short === contractor);
+  if(!c){ showToast('Contractor not found', true); return; }
+  c.invoiced = +(c.invoiced + invoice).toFixed(1);
+  c.paid = +(c.paid + paid).toFixed(1);
+  document.getElementById('invoiceAmt').value = '';
+  document.getElementById('paidAmt').value = '';
+  refreshAll();
+  showToast(`✓ Logged $${invoice}M invoice / $${paid}M paid for ${contractor}`);
+}
+
+function addContractor(){
+  const name = document.getElementById('newContrName').value.trim();
+  const type = document.getElementById('newContrType').value;
+  const value = parseFloat(document.getElementById('newContrValue').value) || 0;
+  if(!name){ showToast('Enter contractor name', true); return; }
+  if(value <= 0){ showToast('Enter contract value', true); return; }
+  const short = name.split(/\s+/)[0].toUpperCase().slice(0, 10);
+  CONTRACTOR_DATA.push({
+    id: 'NEW-' + (CONTRACTOR_DATA.length+1),
+    name, short, type,
+    cls: type.includes('Drilling') ? 'cc-drill' : '',
+    scope: 'New scope — pending definition',
+    value, invoiced: 0, paid: 0, retention: 0, progress: 0, status: 'Active',
+    rigs: '—'
+  });
+  document.getElementById('newContrName').value = '';
+  document.getElementById('newContrValue').value = '';
+  refreshAll();
+  showToast(`✓ Added new contractor: ${name}`);
+}
+
+function updateProduction(){
+  const wellId = document.getElementById('prodWellSel').value;
+  const rate = parseFloat(document.getElementById('prodRateInput').value);
+  if(!wellId){ showToast('No well selected', true); return; }
+  if(isNaN(rate) || rate < 0){ showToast('Invalid rate', true); return; }
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w || w.status !== 'Drilled'){ showToast('Well is not producing', true); return; }
+  w.initialRate = rate;
+  w.cumulative = Math.round(rate * w.daysOnProd * 0.94);
+  w.revenueToDate = +(w.cumulative * 65 / 1e6).toFixed(2);
+  document.getElementById('prodRateInput').value = '';
+  refreshAll();
+  showToast(`✓ Updated ${w.id} rate to ${nf(rate)} bbl/d`);
+}
+
+function addRisk(){
+  const desc = document.getElementById('newRiskDesc').value.trim();
+  const cat = document.getElementById('newRiskCat').value;
+  const p = parseInt(document.getElementById('newRiskP').value) || 3;
+  const i = parseInt(document.getElementById('newRiskI').value) || 3;
+  if(!desc){ showToast('Enter risk description', true); return; }
+  const newId = 'R-' + String(RISKS.length+1).padStart(2,'0');
+  RISKS.push({ id: newId, risk: desc, cat, p, i, score: p*i, owner: 'TBD', resp: 'To be defined', status: 'Active' });
+  document.getElementById('newRiskDesc').value = '';
+  refreshAll();
+  showToast(`✓ Added risk ${newId} (score ${p*i})`);
+}
+
+function updateWellParams(){
+  const wellId = document.getElementById('paramWellSel').value;
+  const plannedDays = parseFloat(document.getElementById('paramPlannedDays').value);
+  const budget = parseFloat(document.getElementById('paramBudget').value);
+  if(!wellId){ showToast('No well selected', true); return; }
+  const w = WELLS.find(x=>x.id===wellId);
+  if(!w){ return; }
+  if(!isNaN(plannedDays) && plannedDays > 0){ w.plannedDays = plannedDays; w.forecastDays = plannedDays; }
+  if(!isNaN(budget) && budget > 0){ w.budget = budget; }
+  document.getElementById('paramPlannedDays').value = '';
+  document.getElementById('paramBudget').value = '';
+  refreshAll();
+  showToast(`✓ Updated parameters for ${w.id}`);
+}
+
+/* ============================================================
+   18. MAP FILTER BINDINGS
+   ============================================================ */
+['mapFilterContr','mapFilterForm','mapFilterRig','mapFilterStatus'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', ()=>{
+    mapFilters.contr = document.getElementById('mapFilterContr').value;
+    mapFilters.form = document.getElementById('mapFilterForm').value;
+    mapFilters.rig = document.getElementById('mapFilterRig').value;
+    mapFilters.status = document.getElementById('mapFilterStatus').value;
+    // Highlight active
+    ['mapFilterContr','mapFilterForm','mapFilterRig','mapFilterStatus'].forEach(fid=>{
+      const el = document.getElementById(fid);
+      el.classList.toggle('active-filter', !!el.value);
+    });
+    applyMapFilters();
+  });
+});
+
+/* ============================================================
+   19. LAYER TOGGLES
+   ============================================================ */
+const bindToggle=(id,layers)=>{
+  const el = document.getElementById(id);
+  if(!el) return;
+  const arr = Array.isArray(layers) ? layers : [layers];
+  el.addEventListener('change', e=>{
+    if(e.target.checked){ arr.forEach(l=>map.addLayer(l)); }
+    else { arr.forEach(l=>map.removeLayer(l)); }
+  });
+};
+bindToggle('lyrPads', gPads);
+bindToggle('lyrWells', gWells);
+bindToggle('lyrRigLines', gRigLines);
+bindToggle('lyrPipe', gPipe);
+bindToggle('lyrMan', gMan);
+bindToggle('lyrCpf', gCpf);
+bindToggle('lyrLabels', gLabel);
+
+/* ============================================================
+   20. WELL REGISTER FILTERS
+   ============================================================ */
+['wSearch','wPad','wContr','wRig'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', renderWellTable);
+  if(el && el.tagName === 'SELECT') el.addEventListener('change', renderWellTable);
+});
+document.querySelectorAll('.chip[data-f]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.chip[data-f]').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    renderWellTable();
+  });
+});
+
+/* ============================================================
+   21. OTHER FILTERS
+   ============================================================ */
+['drillFilterContr','drillFilterRig','drillFilterStatus'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('change', renderDrillRecords);
+});
+['prodFilterContr','prodFilterRig'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('change', renderProdRecords);
+});
+
+/* ============================================================
+   22. SORTABLE TABLES
+   ============================================================ */
+const tableSorts = {};
+function getCellValue(cell){
+  const text = cell.textContent.trim();
+  const dateMatch = text.match(/^~?(\d{4}-\d{2}-\d{2})/);
+  if(dateMatch) return new Date(dateMatch[1]).getTime();
+  const numText = text.replace(/[$,]/g, '').replace(/−/g, '-').replace(/[^\d.\-+]/g, '');
+  const num = parseFloat(numText);
+  if(!isNaN(num) && /\d/.test(numText) && numText.length > 0) return num;
+  return text.toLowerCase();
+}
+function sortTable(tableId, colIdx, dir){
+  const tbody = document.querySelector('#'+tableId+' tbody');
+  if(!tbody) return;
+  const rows = Array.from(tbody.querySelectorAll('tr:not(.tot)'));
+  rows.sort((a, b)=>{
+    const av = getCellValue(a.cells[colIdx]);
+    const bv = getCellValue(b.cells[colIdx]);
+    const cmp = av < bv ? -1 : av > bv ? 1 : 0;
+    return dir === 'asc' ? cmp : -cmp;
+  });
+  rows.forEach(r => tbody.appendChild(r));
+  const tot = tbody.querySelector('tr.tot');
+  if(tot) tbody.appendChild(tot);
+}
+function makeSortable(tableId){
+  const table = document.getElementById(tableId);
+  if(!table) return;
+  const headers = table.querySelectorAll('thead th');
+  headers.forEach((th, idx)=>{
+    if(!th.classList.contains('sortable')) return;
+    th.addEventListener('click', ()=>{
+      const current = tableSorts[tableId];
+      const dir = (current && current.colIdx === idx && current.dir === 'asc') ? 'desc' : 'asc';
+      tableSorts[tableId] = {colIdx: idx, dir};
+      headers.forEach(h => { h.classList.remove('sort-asc','sort-desc'); });
+      th.classList.add(dir === 'asc' ? 'sort-asc' : 'sort-desc');
+      sortTable(tableId, idx, dir);
+    });
+  });
+}
+['costTable','contractorEvmTable','delayTable','contractorFinTable','drillRecordsTable','prodRecordsTable',
+ 'rigTable','riskTable','contractTable','wellTable','finTable','ncrTable','stakeTable','commTable'].forEach(makeSortable);
+
+/* ============================================================
+   23. TAB SWITCHING
+   ============================================================ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    setTimeout(()=>{
+      if(btn.dataset.tab === 'overview') map.invalidateSize();
+      Object.values(chartInstances).forEach(c => { try { c.resize(); } catch(e){} });
+    }, 100);
+  });
+});
+
+window.addEventListener('resize', ()=>{ setTimeout(()=>{ map.invalidateSize(); Object.values(chartInstances).forEach(c=>{try{c.resize();}catch(e){}}); }, 200); });
+
+/* ============================================================
+   24. INIT
+   ============================================================ */
+recomputeDerived();
+renderAllKPIs();
+renderAllTables();
+buildMapMarkers();
+renderPadList();
+rebuildAllCharts();
+renderGantt();
+renderMilestones();
+populateDropdowns();
+setTimeout(()=>map.invalidateSize(), 400);
+</script>
+</body>
+</html>
